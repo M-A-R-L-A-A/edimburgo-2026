@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edimburgo — 30 Dic / 4 Gen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Edimburgo</h1>
+      <span class="subtitle">30 Dic 2026 — 4 Gen 2027</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-view="week">Calendario</button>
+      <button class="tab-btn" data-view="places">Posti da vedere</button>
+      <button class="tab-btn" data-view="food">Ristorazione & Pub</button>
+      <button class="btn-primary" id="openAddModal">+ Aggiungi</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VISTA SETTIMANALE 6 GIORNI / 24 ORE -->
+    <section id="view-week" class="view active">
+      <div class="calendar-wrapper">
+        <div class="calendar-grid" id="calendarGrid">
+          <!-- Generata da app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTA POSTI DA VEDERE -->
+    <section id="view-places" class="view">
+      <h2 class="section-title">Posti da vedere</h2>
+      <div class="cards-grid" id="placesList"></div>
+    </section>
+
+    <!-- LISTA RISTORAZIONE / PUB -->
+    <section id="view-food" class="view">
+      <h2 class="section-title">Ristorazione & Pub</h2>
+      <p class="section-note">Clicca su un locale per saltare direttamente alla sua giornata nel calendario o vedere i dettagli senza glutine.</p>
+      <div class="cards-grid" id="foodList"></div>
+    </section>
+  </main>
+
+  <!-- MODALE DETTAGLIO EVENTO -->
+  <div id="detailModal" class="modal-overlay hidden">
+    <div class="modal-card detail-card">
+      <button class="close-btn" id="closeDetail">&times;</button>
+      <div class="modal-banner" id="detailBanner">
+        <div class="banner-overlay">
+          <span class="badge" id="detailCategory"></span>
+          <h2 id="detailTitle"></h2>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="detail-meta" id="detailMeta"></div>
+        <div class="detail-actions" id="detailLinks"></div>
+
+        <div id="glutenSection" class="info-box gf-box hidden">
+          <h3>Sicurezza Celiachia / Senza Glutine</h3>
+          <p id="detailGlutenText"></p>
+        </div>
+
+        <div class="info-box">
+          <h3>Cose da fare lì vicino</h3>
+          <p id="detailNearbyThings"></p>
+        </div>
+
+        <div class="info-box">
+          <h3>Negozi e locali carini nei dintorni (con opzioni GF)</h3>
+          <p id="detailNearbyShops"></p>
+        </div>
+
+        <div class="info-box" id="photosSection">
+          <h3>Foto conferma prenotazione</h3>
+          <div class="thumbs-grid" id="detailPhotos"></div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn-secondary" id="editEventBtn">Modifica</button>
+          <button class="btn-danger" id="deleteEventBtn">Elimina</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE AGGIUNGI / MODIFICA -->
+  <div id="formModal" class="modal-overlay hidden">
+    <div class="modal-card form-card">
+      <button class="close-btn" id="closeForm">&times;</button>
+      <h2 id="formHeading">Nuovo Evento</h2>
+      <form id="eventForm">
+        <input type="hidden" id="eventId" />
+
+        <label>Titolo *</label>
+        <input type="text" id="title" required placeholder="Es. Castello di Edimburgo" />
+
+        <label>Categoria *</label>
+        <select id="category" required>
+          <option value="posto">Posto da vedere (solo in lista)</option>
+          <option value="pranzo">Pranzo</option>
+          <option value="cena">Cena</option>
+          <option value="pub">Pub / Bar</option>
+          <option value="evento">Evento</option>
+        </select>
+
+        <label>Posizione (per Google Maps) *</label>
+        <input type="text" id="location" required placeholder="Es. Castlehill, Edinburgh EH1 2NG" />
+
+        <div id="dateTimeFields">
+          <div class="row-2">
+            <div>
+              <label>Giorno inizio</label>
+              <select id="startDay">
+                <option value="2026-12-30">30 Dic 2026</option>
+                <option value="2026-12-31">31 Dic 2026</option>
+                <option value="2027-01-01">1 Gen 2027</option>
+                <option value="2027-01-02">2 Gen 2027</option>
+                <option value="2027-01-03">3 Gen 2027</option>
+                <option value="2027-01-04">4 Gen 2027</option>
+              </select>
+            </div>
+            <div>
+              <label>Ora inizio</label>
+              <input type="time" id="startTime" value="12:00" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label>Giorno fine</label>
+              <select id="endDay">
+                <option value="2026-12-30">30 Dic 2026</option>
+                <option value="2026-12-31">31 Dic 2026</option>
+                <option value="2027-01-01">1 Gen 2027</option>
+                <option value="2027-01-02">2 Gen 2027</option>
+                <option value="2027-01-03">3 Gen 2027</option>
+                <option value="2027-01-04">4 Gen 2027</option>
+              </select>
+            </div>
+            <div>
+              <label>Ora fine</label>
+              <input type="time" id="endTime" value="13:30" />
+            </div>
+          </div>
+        </div>
+
+        <label>Link sito / prenotazione (opzionale)</label>
+        <input type="url" id="bookingUrl" placeholder="https://..." />
+
+        <label>URL foto banner (opzionale)</label>
+        <input type="url" id="bannerUrl" placeholder="https://..." />
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="isGlutenFree" />
+          <label for="isGlutenFree">Sicuro per celiaci / Opzioni senza glutine</label>
+        </div>
+
+        <label>Note celiachia / menu</label>
+        <input type="text" id="glutenNotes" placeholder="Es. Cucina separata, panini GF disponibili" />
+
+        <label>Cose da fare lì vicino</label>
+        <textarea id="nearbyThings" rows="2" placeholder="Es. Victoria Street, Grassmarket..."></textarea>
+
+        <label>Negozi / locali carini nei dintorni (con opzioni GF)</label>
+        <textarea id="nearbyShops" rows="2" placeholder="Es. Pasticcerie con opzioni senza glutine, botteghe..."></textarea>
+
+        <label>Foto di conferma prenotazione</label>
+        <input type="file" id="photoUpload" accept="image/*" multiple />
+
+        <button type="submit" class="btn-primary full-width">Salva</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX FULLSCREEN -->
+  <div id="lightbox" class="lightbox hidden">
+    <button class="close-btn" id="closeLightbox">&times;</button>
+    <img id="lightboxImg" src="" alt="Conferma" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
