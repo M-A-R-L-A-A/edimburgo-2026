@@ -1,11 +1,19 @@
 const DAYS = [
-  { date: "2026-12-30", label: "Mer 30 Dic" },
-  { date: "2026-12-31", label: "Gio 31 Dic" },
-  { date: "2027-01-01", label: "Ven 1 Gen" },
-  { date: "2027-01-02", label: "Sab 2 Gen" },
-  { date: "2027-01-03", label: "Dom 3 Gen" },
-  { date: "2027-01-04", label: "Lun 4 Gen" }
+  { date: "2026-12-30", label: "Mer 30 Dic", short: "30 Dic" },
+  { date: "2026-12-31", label: "Gio 31 Dic", short: "31 Dic" },
+  { date: "2027-01-01", label: "Ven 1 Gen",  short: "1 Gen" },
+  { date: "2027-01-02", label: "Sab 2 Gen",  short: "2 Gen" },
+  { date: "2027-01-03", label: "Dom 3 Gen",  short: "3 Gen" },
+  { date: "2027-01-04", label: "Lun 4 Gen",  short: "4 Gen" }
 ];
+
+const CAT_ICONS = {
+  posto: "🏰",
+  pranzo: "🍽️",
+  cena: "🕯️",
+  pub: "🍺",
+  evento: "✨"
+};
 
 const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1000&q=80";
 
@@ -32,7 +40,7 @@ const INITIAL_EVENTS = [
     startTime: "21:00",
     endDay: "2027-01-01",
     endTime: "01:00",
-    bannerUrl: "",
+    bannerUrl: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1000&q=80",
     bookingUrl: "",
     isGlutenFree: true,
     glutenNotes: "Verifica le opzioni drink/cibo direttamente al banco.",
@@ -49,7 +57,7 @@ const INITIAL_EVENTS = [
     startTime: "13:00",
     endDay: "2026-12-30",
     endTime: "14:30",
-    bannerUrl: "",
+    bannerUrl: "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1000&q=80",
     bookingUrl: "",
     isGlutenFree: true,
     glutenNotes: "Quasi tutto il menu è certificato senza glutine (Coeliac UK).",
@@ -61,9 +69,54 @@ const INITIAL_EVENTS = [
 
 let events = JSON.parse(localStorage.getItem("edinburgh_events_v2")) || INITIAL_EVENTS;
 let currentEventId = null;
+let selectedMobileDay = DAYS[0].date;
 
 function saveEvents() {
   localStorage.setItem("edinburgh_events_v2", JSON.stringify(events));
+}
+
+function updateWidgets() {
+  const tripStart = new Date("2026-12-30T00:00:00Z");
+  const now = new Date();
+  const diffDays = Math.ceil((tripStart - now) / (1000 * 60 * 60 * 24));
+  const cdEl = document.getElementById("countdownWidget");
+  if (diffDays > 0) cdEl.textContent = `-${diffDays} giorni`;
+  else if (diffDays >= -5) cdEl.textContent = "In viaggio!";
+  else cdEl.textContent = "Edimburgo 2026/27";
+
+  const ukTime = new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/London",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(now);
+  document.getElementById("ukTimeWidget").textContent = `UK ${ukTime}`;
+}
+
+function renderHeroStats() {
+  const posti = events.filter(e => e.category === "posto").length;
+  const food = events.filter(e => ["pranzo", "cena", "pub"].includes(e.category)).length;
+  const gf = events.filter(e => e.isGlutenFree).length;
+  document.getElementById("heroStats").innerHTML = `
+    <span class="stat-pill">🏰 ${posti} posti</span>
+    <span class="stat-pill">🍽️ ${food} locali</span>
+    <span class="stat-pill">✅ ${gf} GF</span>
+  `;
+}
+
+function renderMobileDayPicker() {
+  const picker = document.getElementById("mobileDayPicker");
+  picker.innerHTML = "";
+  DAYS.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = `mobile-day-btn ${d.date === selectedMobileDay ? "active" : ""}`;
+    btn.textContent = d.short;
+    btn.addEventListener("click", () => {
+      selectedMobileDay = d.date;
+      renderMobileDayPicker();
+      renderCalendar();
+    });
+    picker.appendChild(btn);
+  });
 }
 
 function switchView(viewName) {
@@ -87,13 +140,12 @@ function renderCalendar() {
   const grid = document.getElementById("calendarGrid");
   grid.innerHTML = "";
 
-  // Angolo vuoto
   grid.innerHTML += `<div class="cal-header">Ora</div>`;
   DAYS.forEach(d => {
-    grid.innerHTML += `<div class="cal-header">${d.label}</div>`;
+    const activeCls = d.date === selectedMobileDay ? "is-mobile-active" : "";
+    grid.innerHTML += `<div class="cal-header day-header-desktop ${activeCls}">${d.label}</div>`;
   });
 
-  // Colonna ore
   const timeCol = document.createElement("div");
   timeCol.className = "time-col";
   for (let h = 0; h < 24; h++) {
@@ -104,10 +156,10 @@ function renderCalendar() {
   }
   grid.appendChild(timeCol);
 
-  // Colonne giorni
   DAYS.forEach(day => {
     const col = document.createElement("div");
-    col.className = "day-col";
+    const activeCls = day.date === selectedMobileDay ? "is-mobile-active" : "";
+    col.className = `day-col day-col-desktop ${activeCls}`;
     for (let h = 0; h < 24; h++) {
       const slot = document.createElement("div");
       slot.className = "day-slot";
@@ -125,7 +177,7 @@ function renderCalendar() {
       block.className = `event-block cat-${ev.category}`;
       block.style.top = `${(startMin / 60) * 44}px`;
       block.style.height = `${(duration / 60) * 44}px`;
-      block.textContent = ev.title;
+      block.textContent = `${CAT_ICONS[ev.category] || ""} ${ev.title}`;
       block.addEventListener("click", () => openDetailModal(ev.id));
       col.appendChild(block);
     });
@@ -141,13 +193,17 @@ function renderLists() {
   foodList.innerHTML = "";
 
   events.forEach(ev => {
+    const bg = ev.bannerUrl || DEFAULT_BANNER;
     if (ev.category === "posto") {
       const card = document.createElement("div");
       card.className = "item-card";
       card.innerHTML = `
-        <span class="badge">Posto da vedere</span>
-        <h3>${ev.title}</h3>
-        <p>${ev.location}</p>
+        <div class="card-thumb" style="background-image:url('${bg}')"></div>
+        <div class="card-body">
+          <span class="badge">${CAT_ICONS.posto} Posto da vedere</span>
+          <h3>${ev.title}</h3>
+          <p>${ev.location}</p>
+        </div>
       `;
       card.addEventListener("click", () => openDetailModal(ev.id));
       placesList.appendChild(card);
@@ -155,12 +211,18 @@ function renderLists() {
       const card = document.createElement("div");
       card.className = "item-card";
       card.innerHTML = `
-        <span class="badge">${ev.category}</span>
-        ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ''}
-        <h3>${ev.title}</h3>
-        <p>${ev.startDay || ""} ${ev.startTime || ""} — ${ev.location}</p>
+        <div class="card-thumb" style="background-image:url('${bg}')"></div>
+        <div class="card-body">
+          <span class="badge">${CAT_ICONS[ev.category] || ""} ${ev.category}</span>
+          ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ''}
+          <h3>${ev.title}</h3>
+          <p>${ev.startDay || ""} ${ev.startTime || ""} — ${ev.location}</p>
+        </div>
       `;
       card.addEventListener("click", () => {
+        if (ev.startDay) selectedMobileDay = ev.startDay;
+        renderMobileDayPicker();
+        renderCalendar();
         switchView("week");
         openDetailModal(ev.id);
       });
@@ -179,11 +241,9 @@ function openDetailModal(id) {
   document.getElementById("detailTitle").textContent = ev.title;
 
   const meta = document.getElementById("detailMeta");
-  if (ev.category === "posto") {
-    meta.textContent = ev.location;
-  } else {
-    meta.textContent = `${ev.startDay} ${ev.startTime} → ${ev.endDay} ${ev.endTime} | ${ev.location}`;
-  }
+  meta.textContent = ev.category === "posto"
+    ? ev.location
+    : `${ev.startDay} ${ev.startTime} → ${ev.endDay} ${ev.endTime} | ${ev.location}`;
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location || ev.title)}`;
   const linksDiv = document.getElementById("detailLinks");
@@ -335,8 +395,12 @@ document.getElementById("eventForm").addEventListener("submit", async (e) => {
 });
 
 function renderAll() {
+  updateWidgets();
+  renderHeroStats();
+  renderMobileDayPicker();
   renderCalendar();
   renderLists();
 }
 
 renderAll();
+setInterval(updateWidgets, 30000);

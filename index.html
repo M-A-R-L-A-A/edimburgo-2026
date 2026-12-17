@@ -16,6 +16,12 @@
       <h1>Edimburgo</h1>
       <span class="subtitle">30 Dic 2026 — 4 Gen 2027</span>
     </div>
+
+    <div class="header-widgets">
+      <div class="widget" id="countdownWidget">Caricamento...</div>
+      <div class="widget" id="ukTimeWidget">UK --:--</div>
+    </div>
+
     <nav class="nav-tabs">
       <button class="tab-btn active" data-view="week">Calendario</button>
       <button class="tab-btn" data-view="places">Posti da vedere</button>
@@ -24,26 +30,35 @@
     </nav>
   </header>
 
+  <section class="hero-strip">
+    <div class="hero-content">
+      <p class="hero-quote">“Old Town, vicoli in pietra e lanterne accese.”</p>
+      <div class="hero-stats" id="heroStats"></div>
+    </div>
+  </section>
+
   <main class="container">
-    <!-- VISTA SETTIMANALE 6 GIORNI / 24 ORE -->
+    <!-- VISTA SETTIMANALE -->
     <section id="view-week" class="view active">
+      <!-- Selettore giorno per smartphone -->
+      <div class="mobile-day-picker" id="mobileDayPicker"></div>
+
       <div class="calendar-wrapper">
-        <div class="calendar-grid" id="calendarGrid">
-          <!-- Generata da app.js -->
-        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
       </div>
     </section>
 
     <!-- LISTA POSTI DA VEDERE -->
     <section id="view-places" class="view">
       <h2 class="section-title">Posti da vedere</h2>
+      <p class="section-note">Luoghi da esplorare senza vincolo di orario nella griglia settimanale.</p>
       <div class="cards-grid" id="placesList"></div>
     </section>
 
     <!-- LISTA RISTORAZIONE / PUB -->
     <section id="view-food" class="view">
       <h2 class="section-title">Ristorazione & Pub</h2>
-      <p class="section-note">Clicca su un locale per saltare direttamente alla sua giornata nel calendario o vedere i dettagli senza glutine.</p>
+      <p class="section-note">Clicca su un locale per aprirlo direttamente nel calendario e vedere i dettagli senza glutine.</p>
       <div class="cards-grid" id="foodList"></div>
     </section>
   </main>
