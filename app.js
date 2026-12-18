@@ -1,116 +1,3 @@
-
-// === INTEGRAZIONE GOOGLE DRIVE (OAuth 2.0 + Drive API v3) ===
-const GOOGLE_CLIENT_ID = "427051481666-73cemtu0akca7l9ujb8f0gusmlcok6mc.apps.googleusercontent.com";
-const DRIVE_FILE_NAME = "edimburgo-2026.json";
-const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.file";
-
-let tokenClient;
-let driveAccessToken = null;
-let driveFileId = null;
-
-function initGoogleDrive() {
-  if (!window.google || !google.accounts) return;
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: GOOGLE_CLIENT_ID,
-    scope: DRIVE_SCOPES,
-    callback: async (resp) => {
-      if (resp.error) {
-        alert("Errore login Google: " + resp.error);
-        return;
-      }
-      driveAccessToken = resp.access_token;
-      document.getElementById("driveConnectBtn").textContent = "Drive connesso";
-      document.getElementById("driveSyncBtn").classList.remove("hidden");
-      await loadFromDrive();
-    }
-  });
-}
-
-document.getElementById("driveConnectBtn").addEventListener("click", () => {
-  if (!tokenClient) initGoogleDrive();
-  tokenClient.requestAccessToken({ prompt: "consent" });
-});
-
-document.getElementById("driveSyncBtn").addEventListener("click", async () => {
-  await saveToDrive();
-});
-
-async function findDriveFile() {
-  const query = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`, {
-    headers: { Authorization: `Bearer ${driveAccessToken}` }
-  });
-  const data = await res.json();
-  return data.files && data.files.length > 0 ? data.files[0].id : null;
-}
-
-async function loadFromDrive() {
-  driveFileId = await findDriveFile();
-  if (!driveFileId) {
-    // Prima volta: crea il file su Drive con gli eventi attuali
-    await saveToDrive();
-    return;
-  }
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
-    headers: { Authorization: `Bearer ${driveAccessToken}` }
-  });
-  if (res.ok) {
-    const remoteEvents = await res.json();
-    if (Array.isArray(remoteEvents)) {
-      events = remoteEvents;
-      saveEvents();
-      renderAll();
-    }
-  }
-}
-
-async function saveToDrive() {
-  if (!driveAccessToken) return;
-  const metadata = {
-    name: DRIVE_FILE_NAME,
-    mimeType: "application/json"
-  };
-  const fileContent = new Blob([JSON.stringify(events, null, 2)], { type: "application/json" });
-
-  const form = new FormData();
-  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-  form.append("file", fileContent);
-
-  let url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
-  let method = "POST";
-
-  if (driveFileId) {
-    url = `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`;
-    method = "PATCH";
-  }
-
-  const res = await fetch(url, {
-    method,
-    headers: { Authorization: `Bearer ${driveAccessToken}` },
-    body: form
-  });
-
-  if (res.ok) {
-    const data = await res.json();
-    driveFileId = data.id;
-    alert("Itinerario salvato su Google Drive!");
-  } else {
-    alert("Errore durante il salvataggio su Drive.");
-  }
-}
-
-// Ricordati anche di correggere il bug di data/ora quando apri "+ Aggiungi":
-document.getElementById("openAddModal").addEventListener("click", () => {
-  document.getElementById("eventForm").reset();
-  document.getElementById("eventId").value = "";
-  document.getElementById("formHeading").textContent = "Nuovo Evento";
-  document.getElementById("category").value = "evento";
-  dateTimeFields.style.display = "block";
-  document.getElementById("formModal").classList.remove("hidden");
-});
-
-
-
 const DAYS = [
   { date: "2026-12-30", label: "Mer 30 Dic", short: "30 Dic" },
   { date: "2026-12-31", label: "Gio 31 Dic", short: "31 Dic" },
@@ -241,7 +128,9 @@ function switchView(viewName) {
 }
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => switchView(btn.dataset.view));
+  if (btn.dataset.view) {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  }
 });
 
 function timeToMinutes(t) {
@@ -424,7 +313,7 @@ document.getElementById("openAddModal").addEventListener("click", () => {
   document.getElementById("eventForm").reset();
   document.getElementById("eventId").value = "";
   document.getElementById("formHeading").textContent = "Nuovo Evento";
-  document.getElementById("category").value = "evento"; // così data e ora sono subito visibili
+  document.getElementById("category").value = "evento";
   dateTimeFields.style.display = "block";
   document.getElementById("formModal").classList.remove("hidden");
 });
@@ -507,6 +396,120 @@ document.getElementById("eventForm").addEventListener("submit", async (e) => {
   document.getElementById("formModal").classList.add("hidden");
   renderAll();
 });
+
+// === INTEGRAZIONE GOOGLE DRIVE (OAuth 2.0 + Drive API v3) ===
+const GOOGLE_CLIENT_ID = "427051481666-73cemtu0akca7l9ujb8f0gusmlcok6mc.apps.googleusercontent.com";
+const DRIVE_FILE_NAME = "edimburgo-2026.json";
+const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.file";
+
+let tokenClient;
+let driveAccessToken = null;
+let driveFileId = null;
+
+function initGoogleDrive() {
+  if (!window.google || !google.accounts) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: DRIVE_SCOPES,
+    callback: async (resp) => {
+      if (resp.error) {
+        console.error("Errore login Google:", resp);
+        alert("Errore login Google: " + resp.error);
+        return;
+      }
+      driveAccessToken = resp.access_token;
+      document.getElementById("driveConnectBtn").textContent = "Drive connesso";
+      document.getElementById("driveSyncBtn").classList.remove("hidden");
+      await loadFromDrive();
+    }
+  });
+}
+
+document.getElementById("driveConnectBtn").addEventListener("click", () => {
+  if (!tokenClient) initGoogleDrive();
+  if (!tokenClient) {
+    alert("Script Google non ancora caricato, riprova tra un secondo.");
+    return;
+  }
+  tokenClient.requestAccessToken({ prompt: "consent" });
+});
+
+document.getElementById("driveSyncBtn").addEventListener("click", async () => {
+  await saveToDrive();
+});
+
+async function findDriveFile() {
+  const query = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`, {
+    headers: { Authorization: `Bearer ${driveAccessToken}` }
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    console.error("Drive search failed:", res.status, errText);
+    return null;
+  }
+  const data = await res.json();
+  return data.files && data.files.length > 0 ? data.files[0].id : null;
+}
+
+async function loadFromDrive() {
+  driveFileId = await findDriveFile();
+  if (!driveFileId) {
+    await saveToDrive();
+    return;
+  }
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+    headers: { Authorization: `Bearer ${driveAccessToken}` }
+  });
+  if (res.ok) {
+    const remoteEvents = await res.json();
+    if (Array.isArray(remoteEvents)) {
+      events = remoteEvents;
+      saveEvents();
+      renderAll();
+    }
+  } else {
+    const errText = await res.text();
+    console.error("Drive load failed:", res.status, errText);
+  }
+}
+
+async function saveToDrive() {
+  if (!driveAccessToken) return;
+  const metadata = {
+    name: DRIVE_FILE_NAME,
+    mimeType: "application/json"
+  };
+  const fileContent = new Blob([JSON.stringify(events, null, 2)], { type: "application/json" });
+
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+  form.append("file", fileContent);
+
+  let url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+  let method = "POST";
+
+  if (driveFileId) {
+    url = `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`;
+    method = "PATCH";
+  }
+
+  const res = await fetch(url, {
+    method,
+    headers: { Authorization: `Bearer ${driveAccessToken}` },
+    body: form
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+    driveFileId = data.id;
+    alert("Itinerario salvato su Google Drive!");
+  } else {
+    const errText = await res.text();
+    console.error("Drive upload failed:", res.status, errText);
+    alert(`Errore durante il salvataggio su Drive (HTTP ${res.status}). Controlla la console.`);
+  }
+}
 
 function renderAll() {
   updateWidgets();

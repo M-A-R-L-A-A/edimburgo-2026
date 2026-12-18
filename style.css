@@ -535,26 +535,12 @@ form input, form select, form textarea {
 
 /* RESPONSIVE SMARTPHONE */
 @media (max-width: 768px) {
-  .topbar {
-    padding: 0.8rem 1rem;
-  }
-
-  .nav-tabs {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .tab-btn, .btn-primary {
-    padding: 0.42rem 0.65rem;
-    font-size: 0.72rem;
-  }
-
+  .topbar { padding: 0.8rem 1rem; }
+  .nav-tabs { width: 100%; justify-content: space-between; }
+  .tab-btn, .btn-primary { padding: 0.42rem 0.65rem; font-size: 0.72rem; }
   .hero-strip { padding: 0.9rem 1rem; }
   .container { padding: 0.9rem; }
-
-  .mobile-day-picker {
-    display: flex;
-  }
+  .mobile-day-picker { display: flex; }
 
   .calendar-grid {
     grid-template-columns: 52px 1fr;
@@ -562,21 +548,11 @@ form input, form select, form textarea {
   }
 
   .cal-header.day-header-desktop,
-  .day-col.day-col-desktop {
-    display: none;
-  }
+  .day-col.day-col-desktop { display: none; }
 
   .cal-header.day-header-desktop.is-mobile-active,
-  .day-col.day-col-desktop.is-mobile-active {
-    display: block;
-  }
+  .day-col.day-col-desktop.is-mobile-active { display: block; }
 
-  .row-2 {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .modal-card {
-    max-height: 92vh;
-  }
+  .row-2 { grid-template-columns: 1fr; gap: 0; }
+  .modal-card { max-height: 92vh; }
 }

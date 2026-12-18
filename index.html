@@ -23,11 +23,11 @@
     </div>
 
     <nav class="nav-tabs">
-      <button class="tab-btn" id="driveConnectBtn">Collega Drive</button>
-      <button class="tab-btn hidden" id="driveSyncBtn">Salva su Drive</button>
       <button class="tab-btn active" data-view="week">Calendario</button>
       <button class="tab-btn" data-view="places">Posti da vedere</button>
       <button class="tab-btn" data-view="food">Ristorazione & Pub</button>
+      <button class="tab-btn" id="driveConnectBtn">Collega Drive</button>
+      <button class="tab-btn hidden" id="driveSyncBtn">Salva su Drive</button>
       <button class="btn-primary" id="openAddModal">+ Aggiungi</button>
     </nav>
   </header>
@@ -42,9 +42,7 @@
   <main class="container">
     <!-- VISTA SETTIMANALE -->
     <section id="view-week" class="view active">
-      <!-- Selettore giorno per smartphone -->
       <div class="mobile-day-picker" id="mobileDayPicker"></div>
-
       <div class="calendar-wrapper">
         <div class="calendar-grid" id="calendarGrid"></div>
       </div>
@@ -120,11 +118,11 @@
 
         <label>Categoria *</label>
         <select id="category" required>
-          <option value="posto">Posto da vedere (solo in lista)</option>
+          <option value="evento" selected>Evento</option>
           <option value="pranzo">Pranzo</option>
           <option value="cena">Cena</option>
           <option value="pub">Pub / Bar</option>
-          <option value="evento">Evento</option>
+          <option value="posto">Posto da vedere (solo in lista)</option>
         </select>
 
         <label>Posizione (per Google Maps) *</label>
