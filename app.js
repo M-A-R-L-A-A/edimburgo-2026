@@ -311,7 +311,8 @@ document.getElementById("openAddModal").addEventListener("click", () => {
   document.getElementById("eventForm").reset();
   document.getElementById("eventId").value = "";
   document.getElementById("formHeading").textContent = "Nuovo Evento";
-  dateTimeFields.style.display = "none";
+  document.getElementById("category").value = "evento"; // così data e ora sono subito visibili
+  dateTimeFields.style.display = "block";
   document.getElementById("formModal").classList.remove("hidden");
 });
 
