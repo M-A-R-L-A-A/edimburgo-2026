@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Edimburgo — 30 Dic / 4 Gen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -26,6 +27,7 @@
       <button class="tab-btn active" data-view="week">Calendario</button>
       <button class="tab-btn" data-view="places">Posti da vedere</button>
       <button class="tab-btn" data-view="food">Ristorazione &amp; Pub</button>
+      <button class="tab-btn" id="copyGithubBtn" title="Copia l'itinerario per incollarlo in app.js su GitHub">Copia per GitHub</button>
       <button class="tab-btn" id="driveConnectBtn">Collega Drive</button>
       <button class="tab-btn hidden" id="driveSyncBtn">Salva su Drive</button>
       <button class="btn-primary" id="openAddModal">+ Aggiungi</button>
@@ -40,6 +42,7 @@
   </section>
 
   <main class="container">
+    <!-- VISTA SETTIMANALE -->
     <section id="view-week" class="view active">
       <div class="mobile-day-picker" id="mobileDayPicker"></div>
       <div class="calendar-wrapper">
@@ -47,12 +50,14 @@
       </div>
     </section>
 
+    <!-- LISTA POSTI DA VEDERE -->
     <section id="view-places" class="view">
       <h2 class="section-title">Posti da vedere</h2>
       <p class="section-note">Luoghi da esplorare senza vincolo di orario nella griglia settimanale.</p>
       <div class="cards-grid" id="placesList"></div>
     </section>
 
+    <!-- LISTA RISTORAZIONE / PUB -->
     <section id="view-food" class="view">
       <h2 class="section-title">Ristorazione &amp; Pub</h2>
       <p class="section-note">Clicca su un locale per aprirlo direttamente nel calendario e vedere i dettagli senza glutine.</p>
@@ -60,7 +65,7 @@
     </section>
   </main>
 
-  <!-- MODALE DETTAGLIO EVENTO (stile screenshot) -->
+  <!-- MODALE DETTAGLIO EVENTO -->
   <div id="detailModal" class="modal-overlay hidden">
     <div class="modal-card detail-card">
       <button class="close-btn" id="closeDetail" aria-label="Chiudi">&times;</button>
@@ -206,12 +211,12 @@
     </div>
   </div>
 
-  <!-- MODALE FALLBACK FOTO DRIVE -->
+  <!-- MODALE LINK FOTO DRIVE -->
   <div id="drivePhotoModal" class="modal-overlay hidden">
     <div class="modal-card form-card">
       <button class="close-btn" id="closeDrivePhotoModal" aria-label="Chiudi">&times;</button>
       <h2>Aggiungi foto da Google Drive</h2>
-      <p class="section-note">Incolla un link di condivisione Google Drive o l'ID file (il file deve essere visibile a chi apre il link).</p>
+      <p class="section-note">Incolla il link di condivisione Google Drive del file (se l'anteprima è bloccata da Google, comparirà comunque un pulsante rapido per aprirla su Drive).</p>
       <label>Link o ID file Google Drive</label>
       <input type="text" id="drivePhotoInput" placeholder="https://drive.google.com/file/d/.../view" />
       <button type="button" class="btn-primary full-width" id="confirmDrivePhotoBtn">Aggiungi foto</button>

@@ -10,6 +10,10 @@ const DAYS = [
 const CAT_ICONS = { posto: "🏰", pranzo: "🍽️", cena: "🕯️", pub: "🍺", evento: "✨" };
 const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1200&q=80";
 
+// === EVENTI CONDIVISI (vuoto di default: incolla qui l'output di "Copia per GitHub" per sincronizzare tutti i dispositivi) ===
+const SHARED_EVENTS = [];
+
+// Database locale per suggerimenti automatici (celiachia, banner e dintorni)
 const EDINBURGH_KB = [
   {
     match: ["pho"],
@@ -26,8 +30,8 @@ const EDINBURGH_KB = [
     isGlutenFree: true,
     hasNearbyGf: true,
     glutenNotes: "Opzioni burger senza glutine disponibili — chiedi conferma su pane, salse e friggitrice.",
-    nearbyThings: "Lothian Road, Usher Hall e passeggiata verso il West End.",
-    nearbyShops: "Caffè e negozi di Lothian Road / Queensferry Street con alternative gluten-free."
+    nearbyThings: "North Bridge / Royal Mile oppure Lothian Road e West End.",
+    nearbyShops: "Caffè e bakery con alternative senza glutine lungo North Bridge, Cockburn Street e Lothian Road."
   },
   {
     match: ["castello", "castle"],
@@ -83,52 +87,15 @@ function formatDayShort(isoDate) {
   return found ? found.short : (isoDate || "");
 }
 
-const INITIAL_EVENTS = [
-  {
-    id: "ev-1",
-    title: "Castello di Edimburgo",
-    category: "posto",
-    location: "Castlehill, Edinburgh EH1 2NG",
-    ...autoEnrichByAddress("Castello di Edimburgo", "posto", "Castlehill, Edinburgh EH1 2NG"),
-    bookingUrl: "",
-    photos: []
-  },
-  {
-    id: "ev-2",
-    title: "Frankenstein Pub",
-    category: "evento",
-    location: "26 George IV Bridge, Edinburgh EH1 1EN",
-    startDay: "2026-12-31",
-    startTime: "21:00",
-    endDay: "2027-01-01",
-    endTime: "01:00",
-    ...autoEnrichByAddress("Frankenstein Pub", "evento", "26 George IV Bridge, Edinburgh EH1 1EN"),
-    bookingUrl: "",
-    photos: []
-  },
-  {
-    id: "ev-3",
-    title: "Pho Edinburgh",
-    category: "pranzo",
-    location: "St James Quarter, Edinburgh EH1 3AD",
-    startDay: "2026-12-31",
-    startTime: "13:00",
-    endDay: "2026-12-31",
-    endTime: "14:30",
-    ...autoEnrichByAddress("Pho Edinburgh", "pranzo", "St James Quarter, Edinburgh EH1 3AD"),
-    bookingUrl: "https://www.phocafe.co.uk",
-    photos: []
-  }
-];
-
-let events = JSON.parse(localStorage.getItem("edinburgh_events_v4")) || INITIAL_EVENTS;
+const STORAGE_KEY = "edinburgh_events_v5";
+let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...SHARED_EVENTS];
 let currentEventId = null;
 let selectedMobileDay = DAYS[0].date;
 let pendingPhotos = [];
 
 function saveEvents() {
   try {
-    localStorage.setItem("edinburgh_events_v4", JSON.stringify(events));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
     return true;
   } catch (err) {
     console.error("Errore salvataggio locale:", err);
@@ -136,6 +103,16 @@ function saveEvents() {
     return false;
   }
 }
+
+document.getElementById("copyGithubBtn").addEventListener("click", () => {
+  const snippet = `const SHARED_EVENTS = ${JSON.stringify(events, null, 2)};`;
+  navigator.clipboard.writeText(snippet).then(() => {
+    alert("Copiato! Incollalo al posto di 'const SHARED_EVENTS = [];' in app.js e fai git push per aggiornarlo su tutti i dispositivi.");
+  }).catch(() => {
+    console.log(snippet);
+    alert("Impossibile accedere agli appunti: il codice è stato stampato nella Console (F12).");
+  });
+});
 
 function updateWidgets() {
   const tripStart = new Date("2026-12-30T00:00:00Z");
@@ -251,43 +228,86 @@ function renderLists() {
   placesList.innerHTML = "";
   foodList.innerHTML = "";
 
-  events.forEach((ev) => {
+  const places = events.filter((e) => e.category === "posto");
+  const foods = events.filter((e) => ["pranzo", "cena", "pub"].includes(e.category));
+
+  if (places.length === 0) placesList.innerHTML = `<p class="empty-msg">Nessun posto inserito. Premi "+ Aggiungi" per iniziare.</p>`;
+  if (foods.length === 0) foodList.innerHTML = `<p class="empty-msg">Nessun ristorante o pub inserito. Premi "+ Aggiungi" per iniziare.</p>`;
+
+  places.forEach((ev) => {
     const bg = ev.bannerUrl || DEFAULT_BANNER;
-    if (ev.category === "posto") {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      card.innerHTML = `
-        <div class="card-thumb" style="background-image:url('${bg}')"></div>
-        <div class="card-body">
-          <span class="badge">${CAT_ICONS.posto} Posto da vedere</span>
-          <h3>${ev.title}</h3>
-          <p>${ev.location}</p>
-        </div>
-      `;
-      card.addEventListener("click", () => openDetailModal(ev.id));
-      placesList.appendChild(card);
-    } else if (["pranzo", "cena", "pub"].includes(ev.category)) {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      card.innerHTML = `
-        <div class="card-thumb" style="background-image:url('${bg}')"></div>
-        <div class="card-body">
-          <span class="badge">${CAT_ICONS[ev.category] || ""} ${ev.category}</span>
-          ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ""}
-          <h3>${ev.title}</h3>
-          <p>${formatDayShort(ev.startDay)} ${ev.startTime || ""} — ${ev.location}</p>
-        </div>
-      `;
-      card.addEventListener("click", () => {
-        if (ev.startDay) selectedMobileDay = ev.startDay;
-        renderMobileDayPicker();
-        renderCalendar();
-        switchView("week");
-        openDetailModal(ev.id);
-      });
-      foodList.appendChild(card);
-    }
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div class="card-thumb" style="background-image:url('${bg}')"></div>
+      <div class="card-body">
+        <span class="badge">${CAT_ICONS.posto} Posto da vedere</span>
+        <h3>${ev.title}</h3>
+        <p>${ev.location}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => openDetailModal(ev.id));
+    placesList.appendChild(card);
   });
+
+  foods.forEach((ev) => {
+    const bg = ev.bannerUrl || DEFAULT_BANNER;
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div class="card-thumb" style="background-image:url('${bg}')"></div>
+      <div class="card-body">
+        <span class="badge">${CAT_ICONS[ev.category] || ""} ${ev.category}</span>
+        ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ""}
+        <h3>${ev.title}</h3>
+        <p>${formatDayShort(ev.startDay)} ${ev.startTime || ""} — ${ev.location}</p>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      if (ev.startDay) selectedMobileDay = ev.startDay;
+      renderMobileDayPicker();
+      renderCalendar();
+      switchView("week");
+      openDetailModal(ev.id);
+    });
+    foodList.appendChild(card);
+  });
+}
+
+function createPhotoThumbElement(src, removableIndex = null, onRemove = null) {
+  const wrap = document.createElement("div");
+  wrap.className = "thumb-wrap";
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "Conferma prenotazione";
+  img.addEventListener("click", () => {
+    document.getElementById("lightboxImg").src = src;
+    document.getElementById("lightbox").classList.remove("hidden");
+  });
+
+  img.onerror = () => {
+    const link = document.createElement("a");
+    link.href = src;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.className = "drive-fallback-card";
+    link.innerHTML = `<span>📄</span><span>Apri su Drive</span>`;
+    img.replaceWith(link);
+  };
+
+  wrap.appendChild(img);
+
+  if (removableIndex !== null && typeof onRemove === "function") {
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "thumb-remove";
+    del.innerHTML = "&times;";
+    del.addEventListener("click", () => onRemove(removableIndex));
+    wrap.appendChild(del);
+  }
+
+  return wrap;
 }
 
 function openDetailModal(id) {
@@ -337,16 +357,7 @@ function openDetailModal(id) {
   photosDiv.innerHTML = "";
   if (ev.photos && ev.photos.length > 0) {
     document.getElementById("photosSection").classList.remove("hidden");
-    ev.photos.forEach((src) => {
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "Conferma prenotazione";
-      img.addEventListener("click", () => {
-        document.getElementById("lightboxImg").src = src;
-        document.getElementById("lightbox").classList.remove("hidden");
-      });
-      photosDiv.appendChild(img);
-    });
+    ev.photos.forEach((src) => photosDiv.appendChild(createPhotoThumbElement(src)));
   } else {
     document.getElementById("photosSection").classList.add("hidden");
   }
@@ -385,14 +396,12 @@ function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
 function renderPendingPhotos() {
   pendingPreview.innerHTML = "";
   pendingPhotos.forEach((src, idx) => {
-    const wrap = document.createElement("div");
-    wrap.className = "thumb-wrap";
-    wrap.innerHTML = `<img src="${src}" alt="Anteprima" /><button type="button" class="thumb-remove">&times;</button>`;
-    wrap.querySelector(".thumb-remove").addEventListener("click", () => {
-      pendingPhotos.splice(idx, 1);
-      renderPendingPhotos();
-    });
-    pendingPreview.appendChild(wrap);
+    pendingPreview.appendChild(
+      createPhotoThumbElement(src, idx, (i) => {
+        pendingPhotos.splice(i, 1);
+        renderPendingPhotos();
+      })
+    );
   });
 }
 
@@ -532,6 +541,7 @@ document.getElementById("eventForm").addEventListener("submit", (e) => {
   else events.push(eventData);
 
   if (!saveEvents()) return;
+  if (eventData.startDay && eventData.category !== "posto") selectedMobileDay = eventData.startDay;
   document.getElementById("formModal").classList.add("hidden");
   renderAll();
 });
@@ -636,7 +646,7 @@ async function saveToDrive() {
   } else {
     const errText = await res.text();
     console.error("Drive upload failed:", res.status, errText);
-    alert(`Errore durante il salvataggio su Drive (HTTP ${res.status}). Controlla la console.`);
+    alert(`Errore durante il salvataggio su Drive (HTTP ${res.status}). Verifica che Google Drive API sia abilitata nel progetto.`);
   }
 }
 
