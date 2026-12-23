@@ -10,21 +10,47 @@ const DAYS = [
 const CAT_ICONS = { posto: "🏰", pranzo: "🍽️", cena: "🕯️", pub: "🍺", evento: "✨" };
 const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1200&q=80";
 
-
+// === EVENTI CONDIVISI (incolla qui l'output di "Copia per GitHub" per sincronizzare tutti i dispositivi) ===
 const SHARED_EVENTS = [];
-const STORAGE_KEY = "edinburgh_events_v6";
-const SHARED_SIG_KEY = "edinburgh_shared_sig_v6";
-const currentSharedSig = JSON.stringify(SHARED_EVENTS);
-const savedSharedSig = localStorage.getItem(SHARED_SIG_KEY);
 
-let events;
-if (SHARED_EVENTS.length > 0 && savedSharedSig !== currentSharedSig) {
-  events = [...SHARED_EVENTS];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-  localStorage.setItem(SHARED_SIG_KEY, currentSharedSig);
-} else {
-  events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-}
+const EDINBURGH_KB = [
+  {
+    match: ["pho"],
+    bannerUrl: "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1200&q=80",
+    isGlutenFree: true,
+    hasNearbyGf: true,
+    glutenNotes: "100% Gluten-Free certificato da Coeliac UK — verifica sempre la contaminazione crociata al tavolo.",
+    nearbyThings: "St James Quarter, Princes Street Gardens e partenza della passeggiata per Calton Hill.",
+    nearbyShops: "Boutique del St James Quarter e caffè/pasticcerie con opzioni senza glutine al piano superiore."
+  },
+  {
+    match: ["bread meats bread"],
+    bannerUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80",
+    isGlutenFree: true,
+    hasNearbyGf: true,
+    glutenNotes: "Opzioni burger senza glutine disponibili — chiedi conferma su pane, salse e friggitrice.",
+    nearbyThings: "North Bridge / Royal Mile oppure Lothian Road e West End.",
+    nearbyShops: "Caffè e bakery con alternative senza glutine lungo North Bridge, Cockburn Street e Lothian Road."
+  },
+  {
+    match: ["castello", "castle"],
+    bannerUrl: "https://images.unsplash.com/photo-1569959220744-ff553533f492?auto=format&fit=crop&w=1200&q=80",
+    isGlutenFree: false,
+    hasNearbyGf: true,
+    glutenNotes: "Attrazione storica: per mangiare in sicurezza valuta locali dedicati o certificati GF nei dintorni.",
+    nearbyThings: "Royal Mile, Victoria Street, Grassmarket e Camera Obscura.",
+    nearbyShops: "Botteghe storiche su Victoria Street e locali con opzioni senza glutine in Old Town."
+  },
+  {
+    match: ["frankenstein"],
+    bannerUrl: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80",
+    isGlutenFree: false,
+    hasNearbyGf: true,
+    glutenNotes: "Pub tematico: verifica direttamente con lo staff menu e opzioni senza glutine.",
+    nearbyThings: "Greyfriars Kirkyard, National Museum of Scotland e Candlemaker Row.",
+    nearbyShops: "Locali su George IV Bridge e Cowgate con opzioni GF da confermare al banco."
+  }
+];
 
 function autoEnrichByAddress(title, category, location, customBanner = "") {
   const hay = `${title} ${location}`.toLowerCase();
@@ -60,8 +86,8 @@ function formatDayShort(isoDate) {
   return found ? found.short : (isoDate || "");
 }
 
-const STORAGE_KEY = "edinburgh_events_v5";
-const SHARED_SIG_KEY = "edinburgh_shared_sig_v5";
+const STORAGE_KEY = "edinburgh_events_v6";
+const SHARED_SIG_KEY = "edinburgh_shared_sig_v6";
 const currentSharedSig = JSON.stringify(SHARED_EVENTS);
 const savedSharedSig = localStorage.getItem(SHARED_SIG_KEY);
 
@@ -361,7 +387,6 @@ function openDetailModal(id) {
 document.getElementById("closeDetail").addEventListener("click", () => document.getElementById("detailModal").classList.add("hidden"));
 document.getElementById("closeLightbox").addEventListener("click", () => document.getElementById("lightbox").classList.add("hidden"));
 
-// FOTO DAL DISPOSITIVO + DRIVE
 const photoUploadInput = document.getElementById("photoUpload");
 const pendingPreview = document.getElementById("pendingPhotosPreview");
 
@@ -443,7 +468,6 @@ document.getElementById("confirmDrivePhotoBtn").addEventListener("click", () => 
   document.getElementById("drivePhotoModal").classList.add("hidden");
 });
 
-// FORM AGGIUNGI / MODIFICA
 const categorySelect = document.getElementById("category");
 const dateTimeFields = document.getElementById("dateTimeFields");
 const startDayInput = document.getElementById("startDay");
@@ -541,7 +565,6 @@ document.getElementById("eventForm").addEventListener("submit", (e) => {
   renderAll();
 });
 
-// === GOOGLE DRIVE (OAuth 2.0 + Drive API v3) ===
 const GOOGLE_CLIENT_ID = "427051481666-73cemtu0akca7l9ujb8f0gusmlcok6mc.apps.googleusercontent.com";
 const DRIVE_FILE_NAME = "edimburgo-2026.json";
 const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.file";
