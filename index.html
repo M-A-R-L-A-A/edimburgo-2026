@@ -25,7 +25,7 @@
     <nav class="nav-tabs">
       <button class="tab-btn active" data-view="week">Calendario</button>
       <button class="tab-btn" data-view="places">Posti da vedere</button>
-      <button class="tab-btn" data-view="food">Ristorazione & Pub</button>
+      <button class="tab-btn" data-view="food">Ristorazione &amp; Pub</button>
       <button class="tab-btn" id="driveConnectBtn">Collega Drive</button>
       <button class="tab-btn hidden" id="driveSyncBtn">Salva su Drive</button>
       <button class="btn-primary" id="openAddModal">+ Aggiungi</button>
@@ -34,13 +34,12 @@
 
   <section class="hero-strip">
     <div class="hero-content">
-      <p class="hero-quote">“Old Town, vicoli in pietra e lanterne accese.”</p>
+      <p class="hero-quote">&ldquo;Old Town, vicoli in pietra e lanterne accese.&rdquo;</p>
       <div class="hero-stats" id="heroStats"></div>
     </div>
   </section>
 
   <main class="container">
-    <!-- VISTA SETTIMANALE -->
     <section id="view-week" class="view active">
       <div class="mobile-day-picker" id="mobileDayPicker"></div>
       <div class="calendar-wrapper">
@@ -48,73 +47,95 @@
       </div>
     </section>
 
-    <!-- LISTA POSTI DA VEDERE -->
     <section id="view-places" class="view">
       <h2 class="section-title">Posti da vedere</h2>
       <p class="section-note">Luoghi da esplorare senza vincolo di orario nella griglia settimanale.</p>
       <div class="cards-grid" id="placesList"></div>
     </section>
 
-    <!-- LISTA RISTORAZIONE / PUB -->
     <section id="view-food" class="view">
-      <h2 class="section-title">Ristorazione & Pub</h2>
+      <h2 class="section-title">Ristorazione &amp; Pub</h2>
       <p class="section-note">Clicca su un locale per aprirlo direttamente nel calendario e vedere i dettagli senza glutine.</p>
       <div class="cards-grid" id="foodList"></div>
     </section>
   </main>
 
-  <!-- MODALE DETTAGLIO EVENTO -->
+  <!-- MODALE DETTAGLIO EVENTO (stile screenshot) -->
   <div id="detailModal" class="modal-overlay hidden">
     <div class="modal-card detail-card">
-      <button class="close-btn" id="closeDetail">&times;</button>
+      <button class="close-btn" id="closeDetail" aria-label="Chiudi">&times;</button>
       <div class="modal-banner" id="detailBanner">
         <div class="banner-overlay">
-          <span class="badge" id="detailCategory"></span>
+          <span class="badge badge-cat" id="detailCategory"></span>
           <h2 id="detailTitle"></h2>
         </div>
       </div>
       <div class="modal-body">
-        <div class="detail-meta" id="detailMeta"></div>
+        <div class="meta-stack">
+          <div class="meta-row" id="detailWhenRow">
+            <span class="meta-icon">&#128336;</span>
+            <span id="detailWhenText"></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-icon">&#128205;</span>
+            <span id="detailWhereText"></span>
+          </div>
+        </div>
+
         <div class="detail-actions" id="detailLinks"></div>
+        <div class="detail-divider"></div>
 
         <div id="glutenSection" class="info-box gf-box hidden">
-          <h3>Valutazione Celiachia / Senza Glutine (auto)</h3>
+          <div class="info-box-head">
+            <span class="box-icon">&#127806;</span>
+            <h3>SICUREZZA CELIACHIA &amp; GLUTEN-FREE</h3>
+          </div>
           <p id="detailGlutenText"></p>
         </div>
 
         <div class="info-box">
-          <h3>Cose da fare lì vicino</h3>
+          <div class="info-box-head">
+            <span class="box-icon">&#129517;</span>
+            <h3>COSE DA FARE L&Igrave; VICINO</h3>
+          </div>
           <p id="detailNearbyThings"></p>
         </div>
 
         <div class="info-box">
-          <h3>Negozi e locali carini nei dintorni (con opzioni GF)</h3>
+          <div class="info-box-head">
+            <span class="box-icon">&#127978;</span>
+            <h3>NEGOZI &amp; LOCALI NEI DINTORNI</h3>
+            <span class="gf-pill hidden" id="detailGfPill">Con opzioni GF</span>
+          </div>
           <p id="detailNearbyShops"></p>
         </div>
 
         <div class="info-box" id="photosSection">
-          <h3>Foto conferma prenotazione</h3>
+          <div class="info-box-head">
+            <span class="box-icon">&#128247;</span>
+            <h3>FOTO CONFERMA PRENOTAZIONE</h3>
+          </div>
           <div class="thumbs-grid" id="detailPhotos"></div>
         </div>
 
         <div class="modal-footer-actions">
-          <button class="btn-secondary" id="editEventBtn">Modifica</button>
-          <button class="btn-danger" id="deleteEventBtn">Elimina</button>
+          <button class="btn-ghost" id="editEventBtn">&#9998; Modifica</button>
+          <button class="btn-danger-soft" id="deleteEventBtn">&#128465; Elimina</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODALE AGGIUNGI / MODIFICA (SENZA campi celiachia/dintorni manuali) -->
+  <!-- MODALE AGGIUNGI / MODIFICA -->
   <div id="formModal" class="modal-overlay hidden">
     <div class="modal-card form-card">
-      <button class="close-btn" id="closeForm">&times;</button>
+      <button class="close-btn" id="closeForm" aria-label="Chiudi">&times;</button>
       <h2 id="formHeading">Nuovo Evento</h2>
       <form id="eventForm">
         <input type="hidden" id="eventId" />
 
         <label>Titolo *</label>
-        <input type="text" id="title" required placeholder="Es. Castello di Edimburgo" />
+        <input type="text" id="title" required placeholder="Es. Pho Edinburgh" />
 
         <label>Categoria *</label>
         <select id="category" required>
@@ -125,14 +146,14 @@
           <option value="posto">Posto da vedere (solo in lista)</option>
         </select>
 
-        <label>Posizione (per Google Maps) *</label>
-        <input type="text" id="location" required placeholder="Es. Castlehill, Edinburgh EH1 2NG" />
+        <label>Posizione *</label>
+        <input type="text" id="location" required placeholder="Es. St James Quarter, Edinburgh EH1 3AD" />
 
         <div id="dateTimeFields">
           <div class="row-2">
             <div>
-              <label>Giorno inizio</label>
-              <select id="startDay">
+              <label>Giorno inizio *</label>
+              <select id="startDay" required>
                 <option value="2026-12-30">30 Dic 2026</option>
                 <option value="2026-12-31">31 Dic 2026</option>
                 <option value="2027-01-01">1 Gen 2027</option>
@@ -142,15 +163,15 @@
               </select>
             </div>
             <div>
-              <label>Ora inizio</label>
-              <input type="time" id="startTime" value="12:00" />
+              <label>Ora inizio *</label>
+              <input type="time" id="startTime" value="13:00" required />
             </div>
           </div>
 
           <div class="row-2">
             <div>
-              <label>Giorno fine</label>
-              <select id="endDay">
+              <label>Giorno fine *</label>
+              <select id="endDay" required>
                 <option value="2026-12-30">30 Dic 2026</option>
                 <option value="2026-12-31">31 Dic 2026</option>
                 <option value="2027-01-01">1 Gen 2027</option>
@@ -160,24 +181,24 @@
               </select>
             </div>
             <div>
-              <label>Ora fine</label>
-              <input type="time" id="endTime" value="13:30" />
+              <label>Ora fine *</label>
+              <input type="time" id="endTime" value="14:30" required />
             </div>
           </div>
         </div>
 
         <label>Link sito / prenotazione (opzionale)</label>
-        <input type="url" id="bookingUrl" placeholder="https://..." />
+        <input type="text" id="bookingUrl" placeholder="https://..." />
 
         <label>URL foto banner (opzionale — se vuoto viene impostato in automatico)</label>
-        <input type="url" id="bannerUrl" placeholder="https://..." />
+        <input type="text" id="bannerUrl" placeholder="https://..." />
 
-        <label>Foto di conferma prenotazione</label>
+        <label>Foto di conferma prenotazione (opzionale)</label>
         <div class="photo-source-row">
-          <button type="button" class="btn-secondary" id="pickDevicePhotoBtn">Dal dispositivo</button>
+          <label for="photoUpload" class="btn-secondary photo-pick-label">Dal dispositivo</label>
           <button type="button" class="btn-secondary" id="pickDrivePhotoBtn">Da Google Drive</button>
         </div>
-        <input type="file" id="photoUpload" accept="image/*" multiple class="hidden" />
+        <input type="file" id="photoUpload" accept="image/*" multiple class="sr-file-input" />
         <div id="pendingPhotosPreview" class="thumbs-grid"></div>
 
         <button type="submit" class="btn-primary full-width">Salva</button>
@@ -185,12 +206,12 @@
     </div>
   </div>
 
-  <!-- MODALE FALLBACK SELEZIONE FOTO DA DRIVE (ID / LINK) -->
+  <!-- MODALE FALLBACK FOTO DRIVE -->
   <div id="drivePhotoModal" class="modal-overlay hidden">
     <div class="modal-card form-card">
-      <button class="close-btn" id="closeDrivePhotoModal">&times;</button>
+      <button class="close-btn" id="closeDrivePhotoModal" aria-label="Chiudi">&times;</button>
       <h2>Aggiungi foto da Google Drive</h2>
-      <p class="section-note">Incolla un link di condivisione Google Drive o un ID file (assicurati che il file sia visibile a chi apre il link).</p>
+      <p class="section-note">Incolla un link di condivisione Google Drive o l'ID file (il file deve essere visibile a chi apre il link).</p>
       <label>Link o ID file Google Drive</label>
       <input type="text" id="drivePhotoInput" placeholder="https://drive.google.com/file/d/.../view" />
       <button type="button" class="btn-primary full-width" id="confirmDrivePhotoBtn">Aggiungi foto</button>
@@ -199,12 +220,11 @@
 
   <!-- LIGHTBOX FULLSCREEN -->
   <div id="lightbox" class="lightbox hidden">
-    <button class="close-btn" id="closeLightbox">&times;</button>
+    <button class="close-btn" id="closeLightbox" aria-label="Chiudi">&times;</button>
     <img id="lightboxImg" src="" alt="Conferma" />
   </div>
 
   <script src="app.js"></script>
-  <script src="https://apis.google.com/js/api.js" async defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>

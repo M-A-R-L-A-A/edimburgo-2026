@@ -8,73 +8,79 @@ const DAYS = [
 ];
 
 const CAT_ICONS = { posto: "🏰", pranzo: "🍽️", cena: "🕯️", pub: "🍺", evento: "✨" };
-const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1000&q=80";
+const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1200&q=80";
 
-// Knowledge base locale per compilazione automatica (celiachia, dintorni e locali GF)
 const EDINBURGH_KB = [
   {
     match: ["pho"],
+    bannerUrl: "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1200&q=80",
     isGlutenFree: true,
-    glutenNotes: "Valutazione auto: quasi tutto il menu Pho è accreditato Coeliac UK (verifica sempre contaminazione crociata al tavolo).",
-    nearbyThings: "Calton Hill, Princes Street Gardens, Waverley Steps.",
-    nearbyShops: "St James Quarter, caffè con alternative GF e pasticcerie/botteghe in New Town."
+    hasNearbyGf: true,
+    glutenNotes: "100% Gluten-Free certificato da Coeliac UK — verifica sempre la contaminazione crociata al tavolo.",
+    nearbyThings: "St James Quarter, Princes Street Gardens e partenza della passeggiata per Calton Hill.",
+    nearbyShops: "Boutique del St James Quarter e caffè/pasticcerie con opzioni senza glutine al piano superiore."
   },
   {
     match: ["bread meats bread"],
+    bannerUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80",
     isGlutenFree: true,
-    glutenNotes: "Valutazione auto: noto per opzioni burger senza glutine (chiedi conferma su pane e salse).",
-    nearbyThings: "Lothian Road, Usher Hall, West End.",
-    nearbyShops: "Botteghe di tè e bakery con opzioni gluten-free lungo Lothian Road e Queensferry Street."
+    hasNearbyGf: true,
+    glutenNotes: "Opzioni burger senza glutine disponibili — chiedi conferma su pane, salse e friggitrice.",
+    nearbyThings: "Lothian Road, Usher Hall e passeggiata verso il West End.",
+    nearbyShops: "Caffè e negozi di Lothian Road / Queensferry Street con alternative gluten-free."
   },
   {
     match: ["castello", "castle"],
+    bannerUrl: "https://images.unsplash.com/photo-1569959220744-ff553533f492?auto=format&fit=crop&w=1200&q=80",
     isGlutenFree: false,
-    glutenNotes: "Valutazione auto: attrazione storica; per mangiare in sicurezza meglio spostarsi verso locali GF dedicati.",
-    nearbyThings: "Royal Mile, Victoria Street, Grassmarket, Camera Obscura.",
-    nearbyShops: "Librerie antiche e negozi su Victoria Street; per dolci/snack GF cerca café con opzioni senza glutine."
+    hasNearbyGf: true,
+    glutenNotes: "Attrazione storica: per mangiare in sicurezza valuta locali dedicati o certificati GF nei dintorni.",
+    nearbyThings: "Royal Mile, Victoria Street, Grassmarket e Camera Obscura.",
+    nearbyShops: "Botteghe storiche su Victoria Street e locali con opzioni senza glutine in Old Town."
   },
   {
     match: ["frankenstein"],
+    bannerUrl: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80",
     isGlutenFree: false,
-    glutenNotes: "Valutazione auto: pub storico; per la cucina verifica direttamente con lo staff eventuali opzioni GF.",
-    nearbyThings: "Greyfriars Kirkyard, National Museum of Scotland, Candlemaker Row.",
-    nearbyShops: "Mercatini e locali su George IV Bridge / Cowgate (verifica opzioni senza glutine al banco)."
+    hasNearbyGf: true,
+    glutenNotes: "Pub tematico: verifica direttamente con lo staff menu e opzioni senza glutine.",
+    nearbyThings: "Greyfriars Kirkyard, National Museum of Scotland e Candlemaker Row.",
+    nearbyShops: "Locali su George IV Bridge e Cowgate con opzioni GF da confermare al banco."
   }
 ];
 
-function autoEnrichEvent(title, category, location, existing = null) {
+function autoEnrichByAddress(title, category, location, customBanner = "") {
   const hay = `${title} ${location}`.toLowerCase();
-  const hit = EDINBURGH_KB.find(entry => entry.match.some(k => hay.includes(k)));
-
+  const hit = EDINBURGH_KB.find((entry) => entry.match.some((k) => hay.includes(k)));
   const isFood = ["pranzo", "cena", "pub"].includes(category);
-  const autoIsGF = hit ? hit.isGlutenFree : (isFood ? false : false);
-  const autoGFNotes = hit
-    ? hit.glutenNotes
-    : (isFood
-        ? `Valutazione auto per "${title}": non confermato come certificato celiaci nei dati locali; chiedi cucina separata e menu GF.`
-        : `Valutazione auto per "${title}": luogo non ristorativo; verifica i locali GF nei dintorni.`);
 
-  const autoNearbyThings = hit
-    ? hit.nearbyThings
-    : `Passeggiata nei dintorni di ${location || "Old Town"}, punti panoramici e scorci storici di Edimburgo.`;
-
-  const autoNearbyShops = hit
-    ? hit.nearbyShops
-    : `Nei pressi di ${location || "centro"}: esplora café, bakery e piccoli negozi controllando sempre le opzioni senza glutine (GF).`;
-
-  const autoBanner = (existing && existing.bannerUrl)
-    ? existing.bannerUrl
-    : (hay.includes("castello") || hay.includes("castle")
-        ? "https://images.unsplash.com/photo-1569959220744-ff553533f492?auto=format&fit=crop&w=1000&q=80"
-        : DEFAULT_BANNER);
+  let autoBanner = DEFAULT_BANNER;
+  if (hit && hit.bannerUrl) autoBanner = hit.bannerUrl;
+  else if (hay.includes("castle") || hay.includes("castello")) {
+    autoBanner = "https://images.unsplash.com/photo-1569959220744-ff553533f492?auto=format&fit=crop&w=1200&q=80";
+  }
 
   return {
-    bannerUrl: autoBanner,
-    isGlutenFree: autoIsGF,
-    glutenNotes: autoGFNotes,
-    nearbyThings: autoNearbyThings,
-    nearbyShops: autoNearbyShops
+    bannerUrl: customBanner || autoBanner,
+    isGlutenFree: hit ? hit.isGlutenFree : false,
+    hasNearbyGf: hit ? hit.hasNearbyGf : isFood,
+    glutenNotes: hit
+      ? hit.glutenNotes
+      : (isFood
+          ? "Verifica menu senza glutine e gestione contaminazione crociata con il locale."
+          : "Luogo non ristorativo: controlla i locali certificati GF lungo il tragitto."),
+    nearbyThings: hit
+      ? hit.nearbyThings
+      : `Esplora i dintorni di ${location || "Old Town"}, punti panoramici e vie storiche di Edimburgo.`,
+    nearbyShops: hit
+      ? hit.nearbyShops
+      : `Caffè, bakery e negozi nei pressi di ${location || "centro"} (verifica opzioni senza glutine).`
   };
+}
+
+function formatDayShort(isoDate) {
+  const found = DAYS.find((d) => d.date === isoDate);
+  return found ? found.short : (isoDate || "");
 }
 
 const INITIAL_EVENTS = [
@@ -83,7 +89,7 @@ const INITIAL_EVENTS = [
     title: "Castello di Edimburgo",
     category: "posto",
     location: "Castlehill, Edinburgh EH1 2NG",
-    ...autoEnrichEvent("Castello di Edimburgo", "posto", "Castlehill, Edinburgh EH1 2NG"),
+    ...autoEnrichByAddress("Castello di Edimburgo", "posto", "Castlehill, Edinburgh EH1 2NG"),
     bookingUrl: "",
     photos: []
   },
@@ -96,7 +102,7 @@ const INITIAL_EVENTS = [
     startTime: "21:00",
     endDay: "2027-01-01",
     endTime: "01:00",
-    ...autoEnrichEvent("Frankenstein Pub", "evento", "26 George IV Bridge, Edinburgh EH1 1EN"),
+    ...autoEnrichByAddress("Frankenstein Pub", "evento", "26 George IV Bridge, Edinburgh EH1 1EN"),
     bookingUrl: "",
     photos: []
   },
@@ -104,24 +110,31 @@ const INITIAL_EVENTS = [
     id: "ev-3",
     title: "Pho Edinburgh",
     category: "pranzo",
-    location: "St James Quarter, Edinburgh",
-    startDay: "2026-12-30",
+    location: "St James Quarter, Edinburgh EH1 3AD",
+    startDay: "2026-12-31",
     startTime: "13:00",
-    endDay: "2026-12-30",
+    endDay: "2026-12-31",
     endTime: "14:30",
-    ...autoEnrichEvent("Pho Edinburgh", "pranzo", "St James Quarter, Edinburgh"),
-    bookingUrl: "",
+    ...autoEnrichByAddress("Pho Edinburgh", "pranzo", "St James Quarter, Edinburgh EH1 3AD"),
+    bookingUrl: "https://www.phocafe.co.uk",
     photos: []
   }
 ];
 
-let events = JSON.parse(localStorage.getItem("edinburgh_events_v3")) || INITIAL_EVENTS;
+let events = JSON.parse(localStorage.getItem("edinburgh_events_v4")) || INITIAL_EVENTS;
 let currentEventId = null;
 let selectedMobileDay = DAYS[0].date;
 let pendingPhotos = [];
 
 function saveEvents() {
-  localStorage.setItem("edinburgh_events_v3", JSON.stringify(events));
+  try {
+    localStorage.setItem("edinburgh_events_v4", JSON.stringify(events));
+    return true;
+  } catch (err) {
+    console.error("Errore salvataggio locale:", err);
+    alert("Spazio del browser pieno: riduci il numero di foto locali o usa link da Google Drive.");
+    return false;
+  }
 }
 
 function updateWidgets() {
@@ -140,9 +153,9 @@ function updateWidgets() {
 }
 
 function renderHeroStats() {
-  const posti = events.filter(e => e.category === "posto").length;
-  const food = events.filter(e => ["pranzo", "cena", "pub"].includes(e.category)).length;
-  const gf = events.filter(e => e.isGlutenFree).length;
+  const posti = events.filter((e) => e.category === "posto").length;
+  const food = events.filter((e) => ["pranzo", "cena", "pub"].includes(e.category)).length;
+  const gf = events.filter((e) => e.isGlutenFree).length;
   document.getElementById("heroStats").innerHTML = `
     <span class="stat-pill">🏰 ${posti} posti</span>
     <span class="stat-pill">🍽️ ${food} locali</span>
@@ -153,7 +166,7 @@ function renderHeroStats() {
 function renderMobileDayPicker() {
   const picker = document.getElementById("mobileDayPicker");
   picker.innerHTML = "";
-  DAYS.forEach(d => {
+  DAYS.forEach((d) => {
     const btn = document.createElement("button");
     btn.className = `mobile-day-btn ${d.date === selectedMobileDay ? "active" : ""}`;
     btn.textContent = d.short;
@@ -167,26 +180,26 @@ function renderMobileDayPicker() {
 }
 
 function switchView(viewName) {
-  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
   document.getElementById(`view-${viewName}`).classList.add("active");
   const btn = document.querySelector(`.tab-btn[data-view="${viewName}"]`);
   if (btn) btn.classList.add("active");
 }
 
-document.querySelectorAll(".tab-btn").forEach(btn => {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
   if (btn.dataset.view) btn.addEventListener("click", () => switchView(btn.dataset.view));
 });
 
 function timeToMinutes(t) {
-  const [h, m] = t.split(":").map(Number);
+  const [h, m] = (t || "12:00").split(":").map(Number);
   return h * 60 + m;
 }
 
 function renderCalendar() {
   const grid = document.getElementById("calendarGrid");
   grid.innerHTML = `<div class="cal-header">Ora</div>`;
-  DAYS.forEach(d => {
+  DAYS.forEach((d) => {
     const activeCls = d.date === selectedMobileDay ? "is-mobile-active" : "";
     grid.innerHTML += `<div class="cal-header day-header-desktop ${activeCls}">${d.label}</div>`;
   });
@@ -201,7 +214,7 @@ function renderCalendar() {
   }
   grid.appendChild(timeCol);
 
-  DAYS.forEach(day => {
+  DAYS.forEach((day) => {
     const col = document.createElement("div");
     const activeCls = day.date === selectedMobileDay ? "is-mobile-active" : "";
     col.className = `day-col day-col-desktop ${activeCls}`;
@@ -212,10 +225,10 @@ function renderCalendar() {
     }
 
     events
-      .filter(ev => ev.category !== "posto" && ev.startDay === day.date)
-      .forEach(ev => {
-        const startMin = timeToMinutes(ev.startTime || "12:00");
-        let endMin = timeToMinutes(ev.endTime || "13:00");
+      .filter((ev) => ev.category !== "posto" && ev.startDay === day.date)
+      .forEach((ev) => {
+        const startMin = timeToMinutes(ev.startTime);
+        let endMin = timeToMinutes(ev.endTime);
         if (ev.endDay && ev.endDay !== ev.startDay) endMin = 24 * 60;
         const duration = Math.max(30, endMin - startMin);
 
@@ -238,7 +251,7 @@ function renderLists() {
   placesList.innerHTML = "";
   foodList.innerHTML = "";
 
-  events.forEach(ev => {
+  events.forEach((ev) => {
     const bg = ev.bannerUrl || DEFAULT_BANNER;
     if (ev.category === "posto") {
       const card = document.createElement("div");
@@ -260,9 +273,9 @@ function renderLists() {
         <div class="card-thumb" style="background-image:url('${bg}')"></div>
         <div class="card-body">
           <span class="badge">${CAT_ICONS[ev.category] || ""} ${ev.category}</span>
-          ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ''}
+          ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ""}
           <h3>${ev.title}</h3>
-          <p>${ev.startDay || ""} ${ev.startTime || ""} — ${ev.location}</p>
+          <p>${formatDayShort(ev.startDay)} ${ev.startTime || ""} — ${ev.location}</p>
         </div>
       `;
       card.addEventListener("click", () => {
@@ -278,41 +291,56 @@ function renderLists() {
 }
 
 function openDetailModal(id) {
-  const ev = events.find(e => e.id === id);
+  const ev = events.find((e) => e.id === id);
   if (!ev) return;
   currentEventId = id;
 
-  document.getElementById("detailBanner").style.backgroundImage = `url('${ev.bannerUrl || DEFAULT_BANNER}')`;
-  document.getElementById("detailCategory").textContent = ev.category === "posto" ? "Posto da vedere" : ev.category;
-  document.getElementById("detailTitle").textContent = ev.title;
+  const enriched = autoEnrichByAddress(ev.title, ev.category, ev.location, ev.bannerUrl);
+  document.getElementById("detailBanner").style.backgroundImage = `url('${enriched.bannerUrl}')`;
+  document.getElementById("detailCategory").textContent = ev.category === "posto" ? "POSTO DA VEDERE" : ev.category.toUpperCase();
+  document.getElementById("detailTitle").textContent = ev.title.toUpperCase();
 
-  document.getElementById("detailMeta").textContent = ev.category === "posto"
-    ? ev.location
-    : `${ev.startDay} ${ev.startTime} → ${ev.endDay} ${ev.endTime} | ${ev.location}`;
+  const whenRow = document.getElementById("detailWhenRow");
+  if (ev.category === "posto") {
+    whenRow.classList.add("hidden");
+  } else {
+    whenRow.classList.remove("hidden");
+    const sameDay = !ev.endDay || ev.endDay === ev.startDay;
+    document.getElementById("detailWhenText").textContent = sameDay
+      ? `${formatDayShort(ev.startDay)} • ${ev.startTime || ""} – ${ev.endTime || ""}`
+      : `${formatDayShort(ev.startDay)} ${ev.startTime || ""} → ${formatDayShort(ev.endDay)} ${ev.endTime || ""}`;
+  }
+  document.getElementById("detailWhereText").textContent = ev.location;
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location || ev.title)}`;
   const linksDiv = document.getElementById("detailLinks");
-  linksDiv.innerHTML = `<a href="${mapsUrl}" target="_blank" class="btn-primary">Apri su Google Maps</a>`;
-  if (ev.bookingUrl) linksDiv.innerHTML += `<a href="${ev.bookingUrl}" target="_blank" class="btn-secondary">Sito / Prenotazione</a>`;
+  linksDiv.innerHTML = `<a href="${mapsUrl}" target="_blank" rel="noopener" class="btn-map">&#128506; Apri su Google Maps</a>`;
+  if (ev.bookingUrl) {
+    const href = /^https?:\/\//i.test(ev.bookingUrl) ? ev.bookingUrl : `https://${ev.bookingUrl}`;
+    linksDiv.innerHTML += `<a href="${href}" target="_blank" rel="noopener" class="btn-booking">&#8599; Sito / Prenotazione</a>`;
+  }
 
   const gfBox = document.getElementById("glutenSection");
-  if (["pranzo", "cena", "pub"].includes(ev.category) || ev.isGlutenFree || ev.glutenNotes) {
+  const isFood = ["pranzo", "cena", "pub"].includes(ev.category);
+  if (isFood || ev.isGlutenFree) {
     gfBox.classList.remove("hidden");
-    document.getElementById("detailGlutenText").textContent = ev.glutenNotes || (ev.isGlutenFree ? "Sicuro per celiaci." : "Non confermato.");
+    document.getElementById("detailGlutenText").textContent = ev.glutenNotes || enriched.glutenNotes;
   } else {
     gfBox.classList.add("hidden");
   }
 
-  document.getElementById("detailNearbyThings").textContent = ev.nearbyThings || "";
-  document.getElementById("detailNearbyShops").textContent = ev.nearbyShops || "";
+  document.getElementById("detailNearbyThings").textContent = ev.nearbyThings || enriched.nearbyThings;
+  document.getElementById("detailNearbyShops").textContent = ev.nearbyShops || enriched.nearbyShops;
+  document.getElementById("detailGfPill").classList.toggle("hidden", !(ev.hasNearbyGf ?? enriched.hasNearbyGf));
 
   const photosDiv = document.getElementById("detailPhotos");
   photosDiv.innerHTML = "";
   if (ev.photos && ev.photos.length > 0) {
     document.getElementById("photosSection").classList.remove("hidden");
-    ev.photos.forEach(src => {
+    ev.photos.forEach((src) => {
       const img = document.createElement("img");
       img.src = src;
+      img.alt = "Conferma prenotazione";
       img.addEventListener("click", () => {
         document.getElementById("lightboxImg").src = src;
         document.getElementById("lightbox").classList.remove("hidden");
@@ -333,6 +361,27 @@ document.getElementById("closeLightbox").addEventListener("click", () => documen
 const photoUploadInput = document.getElementById("photoUpload");
 const pendingPreview = document.getElementById("pendingPhotosPreview");
 
+function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(reader.result);
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function renderPendingPhotos() {
   pendingPreview.innerHTML = "";
   pendingPhotos.forEach((src, idx) => {
@@ -347,16 +396,13 @@ function renderPendingPhotos() {
   });
 }
 
-document.getElementById("pickDevicePhotoBtn").addEventListener("click", () => photoUploadInput.click());
-
 photoUploadInput.addEventListener("change", async () => {
   for (const file of photoUploadInput.files) {
-    const dataUrl = await new Promise(resolve => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(file);
-    });
-    pendingPhotos.push(dataUrl);
+    try {
+      pendingPhotos.push(await compressImageFile(file));
+    } catch (err) {
+      console.error("Errore lettura foto:", err);
+    }
   }
   photoUploadInput.value = "";
   renderPendingPhotos();
@@ -365,12 +411,19 @@ photoUploadInput.addEventListener("change", async () => {
 function extractDriveImageUrl(input) {
   const trimmed = input.trim();
   const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (match) return `https://drive.google.com/uc?export=view&id=${match[1]}`;
-  if (/^[a-zA-Z0-9_-]{15,}$/.test(trimmed)) return `https://drive.google.com/uc?export=view&id=${trimmed}`;
+  if (match) return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1200`;
+  if (/^[a-zA-Z0-9_-]{15,}$/.test(trimmed)) return `https://drive.google.com/thumbnail?id=${trimmed}&sz=w1200`;
   return trimmed;
 }
 
 document.getElementById("pickDrivePhotoBtn").addEventListener("click", () => {
+  if (!driveAccessToken) {
+    requestDriveLogin(() => {
+      document.getElementById("drivePhotoInput").value = "";
+      document.getElementById("drivePhotoModal").classList.remove("hidden");
+    });
+    return;
+  }
   document.getElementById("drivePhotoInput").value = "";
   document.getElementById("drivePhotoModal").classList.remove("hidden");
 });
@@ -380,8 +433,7 @@ document.getElementById("closeDrivePhotoModal").addEventListener("click", () => 
 });
 
 document.getElementById("confirmDrivePhotoBtn").addEventListener("click", () => {
-  const val = document.getElementById("drivePhotoInput").value;
-  const url = extractDriveImageUrl(val);
+  const url = extractDriveImageUrl(document.getElementById("drivePhotoInput").value);
   if (url) {
     pendingPhotos.push(url);
     renderPendingPhotos();
@@ -395,9 +447,14 @@ const dateTimeFields = document.getElementById("dateTimeFields");
 const startDayInput = document.getElementById("startDay");
 const endDayInput = document.getElementById("endDay");
 
-categorySelect.addEventListener("change", () => {
-  dateTimeFields.style.display = categorySelect.value === "posto" ? "none" : "block";
-});
+function syncDateTimeRequired(isPlace) {
+  dateTimeFields.style.display = isPlace ? "none" : "block";
+  ["startDay", "startTime", "endDay", "endTime"].forEach((id) => {
+    document.getElementById(id).required = !isPlace;
+  });
+}
+
+categorySelect.addEventListener("change", () => syncDateTimeRequired(categorySelect.value === "posto"));
 startDayInput.addEventListener("change", () => { endDayInput.value = startDayInput.value; });
 
 document.getElementById("openAddModal").addEventListener("click", () => {
@@ -405,7 +462,7 @@ document.getElementById("openAddModal").addEventListener("click", () => {
   document.getElementById("eventId").value = "";
   document.getElementById("formHeading").textContent = "Nuovo Evento";
   document.getElementById("category").value = "evento";
-  dateTimeFields.style.display = "block";
+  syncDateTimeRequired(false);
   pendingPhotos = [];
   renderPendingPhotos();
   document.getElementById("formModal").classList.remove("hidden");
@@ -414,7 +471,7 @@ document.getElementById("openAddModal").addEventListener("click", () => {
 document.getElementById("closeForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
 
 document.getElementById("editEventBtn").addEventListener("click", () => {
-  const ev = events.find(e => e.id === currentEventId);
+  const ev = events.find((e) => e.id === currentEventId);
   if (!ev) return;
   document.getElementById("detailModal").classList.add("hidden");
   document.getElementById("formHeading").textContent = "Modifica Evento";
@@ -423,19 +480,19 @@ document.getElementById("editEventBtn").addEventListener("click", () => {
   document.getElementById("category").value = ev.category;
   document.getElementById("location").value = ev.location;
   document.getElementById("startDay").value = ev.startDay || "2026-12-30";
-  document.getElementById("startTime").value = ev.startTime || "12:00";
-  document.getElementById("endDay").value = ev.endDay || "2026-12-30";
-  document.getElementById("endTime").value = ev.endTime || "13:30";
+  document.getElementById("startTime").value = ev.startTime || "13:00";
+  document.getElementById("endDay").value = ev.endDay || ev.startDay || "2026-12-30";
+  document.getElementById("endTime").value = ev.endTime || "14:30";
   document.getElementById("bookingUrl").value = ev.bookingUrl || "";
   document.getElementById("bannerUrl").value = ev.bannerUrl || "";
-  dateTimeFields.style.display = ev.category === "posto" ? "none" : "block";
+  syncDateTimeRequired(ev.category === "posto");
   pendingPhotos = [...(ev.photos || [])];
   renderPendingPhotos();
   document.getElementById("formModal").classList.remove("hidden");
 });
 
 document.getElementById("deleteEventBtn").addEventListener("click", () => {
-  events = events.filter(e => e.id !== currentEventId);
+  events = events.filter((e) => e.id !== currentEventId);
   saveEvents();
   document.getElementById("detailModal").classList.add("hidden");
   renderAll();
@@ -444,37 +501,37 @@ document.getElementById("deleteEventBtn").addEventListener("click", () => {
 document.getElementById("eventForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const id = document.getElementById("eventId").value || `ev-${Date.now()}`;
-  const existing = events.find(ev => ev.id === id);
+  const existing = events.find((ev) => ev.id === id);
 
   const title = document.getElementById("title").value.trim();
   const category = document.getElementById("category").value;
   const location = document.getElementById("location").value.trim();
   const customBanner = document.getElementById("bannerUrl").value.trim();
-
-  const enriched = autoEnrichEvent(title, category, location, { bannerUrl: customBanner });
+  const enriched = autoEnrichByAddress(title, category, location, customBanner);
 
   const eventData = {
     id,
     title,
     category,
     location,
-    startDay: document.getElementById("startDay").value,
+    startDay: startDayInput.value,
     startTime: document.getElementById("startTime").value,
-    endDay: document.getElementById("endDay").value,
+    endDay: endDayInput.value,
     endTime: document.getElementById("endTime").value,
     bookingUrl: document.getElementById("bookingUrl").value.trim(),
-    bannerUrl: customBanner || enriched.bannerUrl,
+    bannerUrl: enriched.bannerUrl,
     isGlutenFree: enriched.isGlutenFree,
+    hasNearbyGf: enriched.hasNearbyGf,
     glutenNotes: enriched.glutenNotes,
     nearbyThings: enriched.nearbyThings,
     nearbyShops: enriched.nearbyShops,
     photos: [...pendingPhotos]
   };
 
-  if (existing) events = events.map(ev => (ev.id === id ? eventData : ev));
+  if (existing) events = events.map((ev) => (ev.id === id ? eventData : ev));
   else events.push(eventData);
 
-  saveEvents();
+  if (!saveEvents()) return;
   document.getElementById("formModal").classList.add("hidden");
   renderAll();
 });
@@ -487,9 +544,10 @@ const DRIVE_SCOPES = "https://www.googleapis.com/auth/drive.file";
 let tokenClient;
 let driveAccessToken = null;
 let driveFileId = null;
+let pendingDriveCallback = null;
 
 function initGoogleDrive() {
-  if (!window.google || !google.accounts) return;
+  if (!window.google || !google.accounts) return false;
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE_CLIENT_ID,
     scope: DRIVE_SCOPES,
@@ -503,16 +561,26 @@ function initGoogleDrive() {
       document.getElementById("driveConnectBtn").textContent = "Drive connesso";
       document.getElementById("driveSyncBtn").classList.remove("hidden");
       await loadFromDrive();
+      if (typeof pendingDriveCallback === "function") {
+        const cb = pendingDriveCallback;
+        pendingDriveCallback = null;
+        cb();
+      }
     }
   });
+  return true;
 }
 
-document.getElementById("driveConnectBtn").addEventListener("click", () => {
-  if (!tokenClient) initGoogleDrive();
-  if (!tokenClient) return alert("Script Google non ancora caricato, riprova.");
+function requestDriveLogin(onSuccess) {
+  pendingDriveCallback = onSuccess || null;
+  if (!tokenClient && !initGoogleDrive()) {
+    if (typeof onSuccess === "function") onSuccess();
+    return;
+  }
   tokenClient.requestAccessToken({ prompt: "consent" });
-});
+}
 
+document.getElementById("driveConnectBtn").addEventListener("click", () => requestDriveLogin());
 document.getElementById("driveSyncBtn").addEventListener("click", saveToDrive);
 
 async function findDriveFile() {
