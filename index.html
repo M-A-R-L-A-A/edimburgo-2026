@@ -78,7 +78,7 @@
         <div class="detail-actions" id="detailLinks"></div>
 
         <div id="glutenSection" class="info-box gf-box hidden">
-          <h3>Sicurezza Celiachia / Senza Glutine</h3>
+          <h3>Valutazione Celiachia / Senza Glutine (auto)</h3>
           <p id="detailGlutenText"></p>
         </div>
 
@@ -105,7 +105,7 @@
     </div>
   </div>
 
-  <!-- MODALE AGGIUNGI / MODIFICA -->
+  <!-- MODALE AGGIUNGI / MODIFICA (SENZA campi celiachia/dintorni manuali) -->
   <div id="formModal" class="modal-overlay hidden">
     <div class="modal-card form-card">
       <button class="close-btn" id="closeForm">&times;</button>
@@ -169,28 +169,31 @@
         <label>Link sito / prenotazione (opzionale)</label>
         <input type="url" id="bookingUrl" placeholder="https://..." />
 
-        <label>URL foto banner (opzionale)</label>
+        <label>URL foto banner (opzionale — se vuoto viene impostato in automatico)</label>
         <input type="url" id="bannerUrl" placeholder="https://..." />
 
-        <div class="checkbox-row">
-          <input type="checkbox" id="isGlutenFree" />
-          <label for="isGlutenFree">Sicuro per celiaci / Opzioni senza glutine</label>
-        </div>
-
-        <label>Note celiachia / menu</label>
-        <input type="text" id="glutenNotes" placeholder="Es. Cucina separata, panini GF disponibili" />
-
-        <label>Cose da fare lì vicino</label>
-        <textarea id="nearbyThings" rows="2" placeholder="Es. Victoria Street, Grassmarket..."></textarea>
-
-        <label>Negozi / locali carini nei dintorni (con opzioni GF)</label>
-        <textarea id="nearbyShops" rows="2" placeholder="Es. Pasticcerie con opzioni senza glutine, botteghe..."></textarea>
-
         <label>Foto di conferma prenotazione</label>
-        <input type="file" id="photoUpload" accept="image/*" multiple />
+        <div class="photo-source-row">
+          <button type="button" class="btn-secondary" id="pickDevicePhotoBtn">Dal dispositivo</button>
+          <button type="button" class="btn-secondary" id="pickDrivePhotoBtn">Da Google Drive</button>
+        </div>
+        <input type="file" id="photoUpload" accept="image/*" multiple class="hidden" />
+        <div id="pendingPhotosPreview" class="thumbs-grid"></div>
 
         <button type="submit" class="btn-primary full-width">Salva</button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODALE FALLBACK SELEZIONE FOTO DA DRIVE (ID / LINK) -->
+  <div id="drivePhotoModal" class="modal-overlay hidden">
+    <div class="modal-card form-card">
+      <button class="close-btn" id="closeDrivePhotoModal">&times;</button>
+      <h2>Aggiungi foto da Google Drive</h2>
+      <p class="section-note">Incolla un link di condivisione Google Drive o un ID file (assicurati che il file sia visibile a chi apre il link).</p>
+      <label>Link o ID file Google Drive</label>
+      <input type="text" id="drivePhotoInput" placeholder="https://drive.google.com/file/d/.../view" />
+      <button type="button" class="btn-primary full-width" id="confirmDrivePhotoBtn">Aggiungi foto</button>
     </div>
   </div>
 
@@ -201,6 +204,7 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="https://apis.google.com/js/api.js" async defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>
