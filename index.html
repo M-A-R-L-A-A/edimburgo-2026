@@ -24,16 +24,22 @@
       <div class="widget" id="ukTimeWidget">UK --:--</div>
     </div>
 
-    <nav class="nav-tabs">
+    <div class="mobile-nav-controls">
+      <button type="button" class="btn-outline-brass mobile-menu-toggle" id="mobileMenuBtn" aria-expanded="false">
+        &#9776; Menu
+      </button>
+      <button type="button" class="btn-brass" id="openAddModalMobile">+ Aggiungi</button>
+    </div>
+
+    <nav class="nav-tabs" id="mainNavTabs">
       <button class="tab-btn active" data-view="week">Calendario</button>
       <button class="tab-btn" data-view="places">Posti da vedere</button>
       <button class="tab-btn" data-view="food">Ristorazione &amp; Pub</button>
       <button class="tab-btn" id="copyGithubBtn" title="Copia l'itinerario per incollarlo in app.js su GitHub">Copia per GitHub</button>
       <button class="tab-btn" id="driveConnectBtn">Collega Drive</button>
       <button class="tab-btn hidden" id="driveSyncBtn">Salva su Drive</button>
-      <button class="btn-brass" id="openAddModal">+ Aggiungi</button>
+      <button class="btn-brass desktop-only-add" id="openAddModal">+ Aggiungi</button>
     </nav>
-  </header>
 
   <!-- HERO DARK ACADEMIA / MORROW GALLERY -->
   <section class="hero-editorial">

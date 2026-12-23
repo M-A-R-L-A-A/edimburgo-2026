@@ -495,6 +495,33 @@ function openNewEventModal() {
 }
 
 document.getElementById("openAddModal").addEventListener("click", openNewEventModal);
+
+// === MENU A TENDINA MOBILE ===
+const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+const mainNavTabs = document.getElementById("mainNavTabs");
+
+if (mobileMenuBtn && mainNavTabs) {
+  mobileMenuBtn.addEventListener("click", () => {
+    const isOpen = mainNavTabs.classList.toggle("is-open");
+    mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+    mobileMenuBtn.innerHTML = isOpen ? "&times; Chiudi" : "&#9776; Menu";
+  });
+
+  // Chiude automaticamente la tendina quando scegli una sezione o azione
+  mainNavTabs.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mainNavTabs.classList.remove("is-open");
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+      mobileMenuBtn.innerHTML = "&#9776; Menu";
+    });
+  });
+}
+
+const openAddModalMobile = document.getElementById("openAddModalMobile");
+if (openAddModalMobile) {
+  openAddModalMobile.addEventListener("click", openNewEventModal);
+}
+
 document.getElementById("heroAddBtn").addEventListener("click", openNewEventModal);
 document.getElementById("closeForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
 
