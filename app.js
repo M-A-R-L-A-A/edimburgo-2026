@@ -11,7 +11,6 @@ const CAT_ICONS = { posto: "🏰", pranzo: "🍽️", cena: "🕯️", pub: "�
 const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1200&q=80";
 
 // === EVENTI CONDIVISI (incolla qui l'output di "Copia per GitHub" per sincronizzare tutti i dispositivi) ===
-const SHARED_EVENTS = [];
 
 const SHARED_EVENTS = [
   {
