@@ -659,4 +659,4 @@ function renderAll() {
 }
 
 renderAll();
-setInterval(updateWidgets, 30000);
+setInterval(updateWidgets, 30000); 

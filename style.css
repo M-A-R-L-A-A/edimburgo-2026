@@ -304,4 +304,4 @@ form input, form select { width: 100%; padding: 0.58rem; border-radius: 8px; bor
   .row-2 { grid-template-columns: 1fr; gap: 0; }
   .modal-body { padding: 0.9rem 1.1rem 1.2rem; }
   .banner-overlay h2 { font-size: 1.4rem; }
-}
+} 
