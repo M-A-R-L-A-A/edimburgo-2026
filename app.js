@@ -10,48 +10,21 @@ const DAYS = [
 const CAT_ICONS = { posto: "🏰", pranzo: "🍽️", cena: "🕯️", pub: "🍺", evento: "✨" };
 const DEFAULT_BANNER = "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=1200&q=80";
 
-// === EVENTI CONDIVISI (vuoto di default: incolla qui l'output di "Copia per GitHub" per sincronizzare tutti i dispositivi) ===
-const SHARED_EVENTS = [];
 
-// Database locale per suggerimenti automatici (celiachia, banner e dintorni)
-const EDINBURGH_KB = [
-  {
-    match: ["pho"],
-    bannerUrl: "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1200&q=80",
-    isGlutenFree: true,
-    hasNearbyGf: true,
-    glutenNotes: "100% Gluten-Free certificato da Coeliac UK — verifica sempre la contaminazione crociata al tavolo.",
-    nearbyThings: "St James Quarter, Princes Street Gardens e partenza della passeggiata per Calton Hill.",
-    nearbyShops: "Boutique del St James Quarter e caffè/pasticcerie con opzioni senza glutine al piano superiore."
-  },
-  {
-    match: ["bread meats bread"],
-    bannerUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80",
-    isGlutenFree: true,
-    hasNearbyGf: true,
-    glutenNotes: "Opzioni burger senza glutine disponibili — chiedi conferma su pane, salse e friggitrice.",
-    nearbyThings: "North Bridge / Royal Mile oppure Lothian Road e West End.",
-    nearbyShops: "Caffè e bakery con alternative senza glutine lungo North Bridge, Cockburn Street e Lothian Road."
-  },
-  {
-    match: ["castello", "castle"],
-    bannerUrl: "https://images.unsplash.com/photo-1569959220744-ff553533f492?auto=format&fit=crop&w=1200&q=80",
-    isGlutenFree: false,
-    hasNearbyGf: true,
-    glutenNotes: "Attrazione storica: per mangiare in sicurezza valuta locali dedicati o certificati GF nei dintorni.",
-    nearbyThings: "Royal Mile, Victoria Street, Grassmarket e Camera Obscura.",
-    nearbyShops: "Botteghe storiche su Victoria Street e locali con opzioni senza glutine in Old Town."
-  },
-  {
-    match: ["frankenstein"],
-    bannerUrl: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80",
-    isGlutenFree: false,
-    hasNearbyGf: true,
-    glutenNotes: "Pub tematico: verifica direttamente con lo staff menu e opzioni senza glutine.",
-    nearbyThings: "Greyfriars Kirkyard, National Museum of Scotland e Candlemaker Row.",
-    nearbyShops: "Locali su George IV Bridge e Cowgate con opzioni GF da confermare al banco."
-  }
-];
+const SHARED_EVENTS = [];
+const STORAGE_KEY = "edinburgh_events_v6";
+const SHARED_SIG_KEY = "edinburgh_shared_sig_v6";
+const currentSharedSig = JSON.stringify(SHARED_EVENTS);
+const savedSharedSig = localStorage.getItem(SHARED_SIG_KEY);
+
+let events;
+if (SHARED_EVENTS.length > 0 && savedSharedSig !== currentSharedSig) {
+  events = [...SHARED_EVENTS];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+  localStorage.setItem(SHARED_SIG_KEY, currentSharedSig);
+} else {
+  events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+}
 
 function autoEnrichByAddress(title, category, location, customBanner = "") {
   const hay = `${title} ${location}`.toLowerCase();
@@ -88,7 +61,19 @@ function formatDayShort(isoDate) {
 }
 
 const STORAGE_KEY = "edinburgh_events_v5";
-let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...SHARED_EVENTS];
+const SHARED_SIG_KEY = "edinburgh_shared_sig_v5";
+const currentSharedSig = JSON.stringify(SHARED_EVENTS);
+const savedSharedSig = localStorage.getItem(SHARED_SIG_KEY);
+
+let events;
+if (SHARED_EVENTS.length > 0 && savedSharedSig !== currentSharedSig) {
+  events = [...SHARED_EVENTS];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+  localStorage.setItem(SHARED_SIG_KEY, currentSharedSig);
+} else {
+  events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...SHARED_EVENTS];
+}
+
 let currentEventId = null;
 let selectedMobileDay = DAYS[0].date;
 let pendingPhotos = [];
@@ -119,9 +104,9 @@ function updateWidgets() {
   const now = new Date();
   const diffDays = Math.ceil((tripStart - now) / (1000 * 60 * 60 * 24));
   const cdEl = document.getElementById("countdownWidget");
-  if (diffDays > 0) cdEl.textContent = `-${diffDays} giorni`;
-  else if (diffDays >= -5) cdEl.textContent = "In viaggio!";
-  else cdEl.textContent = "Edimburgo 2026/27";
+  if (diffDays > 0) cdEl.textContent = `-${diffDays} GIORNI`;
+  else if (diffDays >= -5) cdEl.textContent = "IN VIAGGIO";
+  else cdEl.textContent = "EDIMBURGO 26/27";
 
   const ukTime = new Intl.DateTimeFormat("it-IT", {
     timeZone: "Europe/London", hour: "2-digit", minute: "2-digit"
@@ -134,9 +119,9 @@ function renderHeroStats() {
   const food = events.filter((e) => ["pranzo", "cena", "pub"].includes(e.category)).length;
   const gf = events.filter((e) => e.isGlutenFree).length;
   document.getElementById("heroStats").innerHTML = `
-    <span class="stat-pill">🏰 ${posti} posti</span>
-    <span class="stat-pill">🍽️ ${food} locali</span>
-    <span class="stat-pill">✅ ${gf} GF</span>
+    <span class="stat-pill">🏰 ${posti} POSTI</span>
+    <span class="stat-pill">🕯️ ${food} LOCALI</span>
+    <span class="stat-pill">🌾 ${gf} GF VERIFICATI</span>
   `;
 }
 
@@ -168,6 +153,10 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   if (btn.dataset.view) btn.addEventListener("click", () => switchView(btn.dataset.view));
 });
 
+document.querySelectorAll("[data-jump]").forEach((btn) => {
+  btn.addEventListener("click", () => switchView(btn.dataset.jump));
+});
+
 function timeToMinutes(t) {
   const [h, m] = (t || "12:00").split(":").map(Number);
   return h * 60 + m;
@@ -175,7 +164,7 @@ function timeToMinutes(t) {
 
 function renderCalendar() {
   const grid = document.getElementById("calendarGrid");
-  grid.innerHTML = `<div class="cal-header">Ora</div>`;
+  grid.innerHTML = `<div class="cal-header">ORA</div>`;
   DAYS.forEach((d) => {
     const activeCls = d.date === selectedMobileDay ? "is-mobile-active" : "";
     grid.innerHTML += `<div class="cal-header day-header-desktop ${activeCls}">${d.label}</div>`;
@@ -231,8 +220,8 @@ function renderLists() {
   const places = events.filter((e) => e.category === "posto");
   const foods = events.filter((e) => ["pranzo", "cena", "pub"].includes(e.category));
 
-  if (places.length === 0) placesList.innerHTML = `<p class="empty-msg">Nessun posto inserito. Premi "+ Aggiungi" per iniziare.</p>`;
-  if (foods.length === 0) foodList.innerHTML = `<p class="empty-msg">Nessun ristorante o pub inserito. Premi "+ Aggiungi" per iniziare.</p>`;
+  if (places.length === 0) placesList.innerHTML = `<p class="empty-msg">Nessun luogo nell&rsquo;archivio. Premi &ldquo;+ Aggiungi&rdquo; per inserire la prima tappa.</p>`;
+  if (foods.length === 0) foodList.innerHTML = `<p class="empty-msg">Nessun ristorante o pub nell&rsquo;archivio. Premi &ldquo;+ Aggiungi&rdquo; per inserirne uno.</p>`;
 
   places.forEach((ev) => {
     const bg = ev.bannerUrl || DEFAULT_BANNER;
@@ -242,8 +231,10 @@ function renderLists() {
       <div class="card-thumb" style="background-image:url('${bg}')"></div>
       <div class="card-body">
         <span class="badge">${CAT_ICONS.posto} Posto da vedere</span>
+        <div class="card-rule"></div>
         <h3>${ev.title}</h3>
         <p>${ev.location}</p>
+        <span class="card-arrow">&rarr;</span>
       </div>
     `;
     card.addEventListener("click", () => openDetailModal(ev.id));
@@ -259,8 +250,10 @@ function renderLists() {
       <div class="card-body">
         <span class="badge">${CAT_ICONS[ev.category] || ""} ${ev.category}</span>
         ${ev.isGlutenFree ? '<span class="badge badge-gf">GF</span>' : ""}
+        <div class="card-rule"></div>
         <h3>${ev.title}</h3>
-        <p>${formatDayShort(ev.startDay)} ${ev.startTime || ""} — ${ev.location}</p>
+        <p>${formatDayShort(ev.startDay)} ${ev.startTime || ""} &mdash; ${ev.location}</p>
+        <span class="card-arrow">&rarr;</span>
       </div>
     `;
     card.addEventListener("click", () => {
@@ -318,7 +311,7 @@ function openDetailModal(id) {
   const enriched = autoEnrichByAddress(ev.title, ev.category, ev.location, ev.bannerUrl);
   document.getElementById("detailBanner").style.backgroundImage = `url('${enriched.bannerUrl}')`;
   document.getElementById("detailCategory").textContent = ev.category === "posto" ? "POSTO DA VEDERE" : ev.category.toUpperCase();
-  document.getElementById("detailTitle").textContent = ev.title.toUpperCase();
+  document.getElementById("detailTitle").textContent = ev.title;
 
   const whenRow = document.getElementById("detailWhenRow");
   if (ev.category === "posto") {
@@ -466,7 +459,7 @@ function syncDateTimeRequired(isPlace) {
 categorySelect.addEventListener("change", () => syncDateTimeRequired(categorySelect.value === "posto"));
 startDayInput.addEventListener("change", () => { endDayInput.value = startDayInput.value; });
 
-document.getElementById("openAddModal").addEventListener("click", () => {
+function openNewEventModal() {
   document.getElementById("eventForm").reset();
   document.getElementById("eventId").value = "";
   document.getElementById("formHeading").textContent = "Nuovo Evento";
@@ -475,8 +468,10 @@ document.getElementById("openAddModal").addEventListener("click", () => {
   pendingPhotos = [];
   renderPendingPhotos();
   document.getElementById("formModal").classList.remove("hidden");
-});
+}
 
+document.getElementById("openAddModal").addEventListener("click", openNewEventModal);
+document.getElementById("heroAddBtn").addEventListener("click", openNewEventModal);
 document.getElementById("closeForm").addEventListener("click", () => document.getElementById("formModal").classList.add("hidden"));
 
 document.getElementById("editEventBtn").addEventListener("click", () => {
@@ -659,4 +654,4 @@ function renderAll() {
 }
 
 renderAll();
-setInterval(updateWidgets, 30000); 
+setInterval(updateWidgets, 30000);
